@@ -16,6 +16,12 @@
         </div>
     @endif
 
+    @if (session('status'))
+        <div class="fixed top-5 right-5 z-50 bg-green-600 text-white px-5 py-3 rounded-lg shadow-lg text-sm font-medium">
+            {{ session('status') }}
+        </div>
+    @endif
+
     <div class="w-full flex-grow flex items-center justify-center py-8">
         <div class="w-full max-w-[440px]">
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 sm:p-8">
