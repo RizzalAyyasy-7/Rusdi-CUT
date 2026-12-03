@@ -54,7 +54,7 @@
                     </div>
 
                     <div>
-                        <a href="{{ route('login') }}"
+                        <a href="{{ route('admin.login') }}"
                             class="w-full bg-white hover:bg-gray-50 text-gray-900 font-medium py-2.5 px-4 rounded-md text-sm border border-gray-300 transition-colors duration-150 block text-center">
                             Masuk sebagai Admin
                         </a> <!-- Mam buat view login admin, iku tadi tak ubah admin.login buat cek jalan normal pa nda container e  -->
