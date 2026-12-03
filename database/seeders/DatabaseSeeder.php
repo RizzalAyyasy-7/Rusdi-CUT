@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (['admin', 'member', 'user'] as $name) {
+        foreach (['admin', 'user'] as $name) {
             Role::firstOrCreate(['name' => $name]);
         }
 
