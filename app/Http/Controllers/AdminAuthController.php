@@ -9,7 +9,7 @@ class AdminAuthController extends Controller
 {
     public function showLogin()
     {
-        return view('login_admin');
+        return view('admin.login');
     }
 
     public function login(Request $request)
