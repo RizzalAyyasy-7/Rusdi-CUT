@@ -18,7 +18,7 @@ class AdminOnly
         if (! $request->user() || $request->user()->role !== 'admin') {
             abort(403, 'Anda tidak memiliki akses admin!');
         }
-
+    
         return $next($request);
     }
 }
