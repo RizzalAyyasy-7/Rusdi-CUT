@@ -13,6 +13,11 @@ return new class extends Migration
     {
         Schema::create('services', function (Blueprint $table) {
             $table->id();
+            $table->string('name');
+            $table->text('description')->nullable();
+            $table->decimal('price', 12, 2);
+            $table->integer('duration_minutes')->default(30);
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }
