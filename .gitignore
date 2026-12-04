@@ -1,5 +1,6 @@
 *.log
 .DS_Store
+.env
 .env.backup
 .env.production
 .phpactor.json
@@ -16,6 +17,7 @@
 /public/build
 /public/fonts-manifest.dev.json
 /public/hot
+/vendor
 /public/storage
 /storage/*.key
 /storage/pail
