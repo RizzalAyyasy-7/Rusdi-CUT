@@ -20,9 +20,13 @@ class DatabaseSeeder extends Seeder
             Role::firstOrCreate(['name' => $name]);
         }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        User::firstOrCreate(
+        ['username' => 'admin'],
+        [
+            'name' => 'Admin',
+            'email' => 'admin@gmail.com',
+            'password' => '12345678',
+            'role_id' => Role::where('name', 'admin')->value('id'),
         ]);
     }
 }
