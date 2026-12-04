@@ -39,7 +39,7 @@ class AuthController extends Controller
             'username' => $data['username'],
             'email' => $data['email'],
             'password' => $data['password'],
-            'role' => 'user',
+            'role_id' => 1,
         ]);
 
         return redirect()->route('login')->with('status', 'Registrasi berhasil, silakan login.');
@@ -66,8 +66,7 @@ class AuthController extends Controller
                 ->onlyInput('username');
         }
 
-        // Sama kayak versi PHP native: login pelanggan cuma buat role "user"
-        if (Auth::user()->role !== 'user') {
+        if (Auth::user()->role_id !== 1) {
             Auth::logout();
             return back()->withErrors(['username' => 'Akun ini bukan akun pelanggan!']);
         }
