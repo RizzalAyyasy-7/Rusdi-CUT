@@ -28,5 +28,14 @@ class DatabaseSeeder extends Seeder
             'password' => '12345678',
             'role_id' => Role::where('name', 'admin')->value('id'),
         ]);
+
+        User::firstOrCreate(
+        ['username' => 'user'],
+        [
+            'name' => 'User',
+            'email' => 'user@gmail.com',
+            'password' => '12345678',
+            'role_id' => Role::where('name', 'user')->value('id'),
+        ]);
     }
 }

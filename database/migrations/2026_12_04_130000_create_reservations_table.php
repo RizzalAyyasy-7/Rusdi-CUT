@@ -13,6 +13,12 @@ return new class extends Migration
     {
         Schema::create('reservasis', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('barber_id')->constrained('barbers')->cascadeOnDelete();
+            $table->date('reservation_date');
+            $table->time('time_slot');
+            $table->string('status')->default('pending');
+            $table->text('notes')->nullable();
             $table->timestamps();
         });
     }

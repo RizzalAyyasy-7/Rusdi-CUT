@@ -66,7 +66,7 @@ class AuthController extends Controller
                 ->onlyInput('username');
         }
 
-        if (Auth::user()->role_id !== 1) {
+        if (Auth::user()->role_id !== 2) {
             Auth::logout();
             return back()->withErrors(['username' => 'Akun ini bukan akun pelanggan!']);
         }
