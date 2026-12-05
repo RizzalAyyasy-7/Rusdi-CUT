@@ -26,15 +26,14 @@
     </header>
 
     <main class="flex-1 w-full max-w-[992px] mx-auto px-4 py-8">
-        @include('admin.barber')
-        @include('admin.jadwal')
+    @include('admin.barber')
 
-        @foreach (['reservasi' => 'Log Reservasi Pelanggan', 'produk' => 'Kelola Produk'] as $id => $judul)
-            <section id="tab-{{ $id }}" class="panel hidden">
-                <div class="bg-white rounded shadow-sm px-5 py-10 text-center text-sm text-gray-500">{{ $judul }} belum tersedia.</div>
-            </section>
-        @endforeach
-    </main>
+    @foreach (['jadwal' => 'Kelola Jadwal', 'reservasi' => 'Log Reservasi Pelanggan', 'produk' => 'Kelola Produk'] as $id => $judul)
+        <section id="tab-{{ $id }}" class="panel hidden">
+            <div class="bg-white rounded shadow-sm px-5 py-10 text-center text-sm text-gray-500">{{ $judul }} belum tersedia.</div>
+        </section>
+    @endforeach
+</main>
 
     <footer class="bg-white border-t border-gray-200 py-4 text-center text-xs text-gray-600">BARBERSHOP</footer>
 
