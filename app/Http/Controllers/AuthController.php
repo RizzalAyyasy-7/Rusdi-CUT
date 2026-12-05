@@ -39,7 +39,7 @@ class AuthController extends Controller
             'username' => $data['username'],
             'email' => $data['email'],
             'password' => $data['password'],
-            'role_id' => 1,
+            'role_id' => 2,
         ]);
 
         return redirect()->route('login')->with('status', 'Registrasi berhasil, silakan login.');
