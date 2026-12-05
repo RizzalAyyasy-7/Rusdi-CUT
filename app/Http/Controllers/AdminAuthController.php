@@ -28,7 +28,7 @@ class AdminAuthController extends Controller
                 ->onlyInput('username');
         }
 
-        if (Auth::user()->role_id !== 2) {
+        if (Auth::user()->role_id !== 1) {
             Auth::logout();
             return back()
                 ->withErrors(['username' => 'Anda tidak memiliki akses admin!'])
