@@ -1,7 +1,0 @@
-services:
-    app:
-        volumes:
-            - vendor_data:/var/www/html/vendor
-
-volumes:
-    vendor_data:
