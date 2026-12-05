@@ -32,11 +32,13 @@
         @include('admin.schedule')
     </section>
 
-    @foreach (['reservasi' => 'Log Reservasi Pelanggan', 'produk' => 'Kelola Produk'] as $id => $judul)
-        <section id="tab-{{ $id }}" class="panel hidden">
-            <div class="bg-white rounded shadow-sm px-5 py-10 text-center text-sm text-gray-500">{{ $judul }} belum tersedia.</div>
-        </section>
-    @endforeach
+    <section id="tab-reservasi" class="panel hidden">
+        <div class="bg-white rounded shadow-sm px-5 py-10 text-center text-sm text-gray-500">Log Reservasi Pelanggan belum tersedia.</div>
+    </section>
+
+    <section id="tab-produk" class="panel hidden">
+        @include('admin.product')
+    </section>
 </main>
 
     <footer class="bg-white border-t border-gray-200 py-4 text-center text-xs text-gray-600">BARBERSHOP</footer>
@@ -52,7 +54,7 @@
             history.replaceState(null, '', '#' + tab.dataset.tab);
         }));
 
-        const awal = location.hash.slice(1) || @json($errors->getBag('jadwal')->any() ? 'jadwal' : null);
+        const awal = location.hash.slice(1) || @json($errors->getBag('jadwal')->any() ? 'jadwal' : ($errors->getBag('produk')->any() ? 'produk' : null));
         if (awal && document.getElementById('tab-' + awal)) openTab(awal);
     </script>
 </body>

@@ -43,3 +43,10 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::put('/admin/schedules/{schedule}', [BarberScheduleController::class, 'update'])->name('admin.schedules.update');
     Route::delete('/admin/schedules/{schedule}', [BarberScheduleController::class, 'destroy'])->name('admin.schedules.destroy');
 });
+
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/admin/products', [\App\Http\Controllers\ProductController::class, 'index'])->name('admin.products.index');
+    Route::post('/admin/products', [\App\Http\Controllers\ProductController::class, 'store'])->name('admin.products.store');
+    Route::put('/admin/products/{product}', [\App\Http\Controllers\ProductController::class, 'update'])->name('admin.products.update');
+    Route::delete('/admin/products/{product}', [\App\Http\Controllers\ProductController::class, 'destroy'])->name('admin.products.destroy');
+});
