@@ -4,6 +4,7 @@ services:
         container_name: RusdiCUT-app
         volumes:
             - ./:/var/www/html
+            - vendor_data:/var/www/html/vendor
         depends_on:
             - db
 
@@ -31,4 +32,5 @@ services:
             - db_data:/var/lib/postgresql/data
 
 volumes:
- db_data:
+    db_data:
+    vendor_data:
