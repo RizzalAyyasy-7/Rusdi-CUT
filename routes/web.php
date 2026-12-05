@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\BarberController;
+use App\Http\Controllers\BarberScheduleController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -27,6 +28,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/dashboard', function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
+});
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/dashboard', [BarberController::class, 'index'])->name('admin.dashboard');
 
@@ -34,4 +36,10 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::put('/admin/barbers/{barber}', [BarberController::class, 'update'])->name('admin.barbers.update');
     Route::delete('/admin/barbers/{barber}', [BarberController::class, 'destroy'])->name('admin.barbers.destroy');
     });
+
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/admin/schedules', [BarberScheduleController::class, 'index'])->name('admin.schedules.index');
+    Route::post('/admin/schedules', [BarberScheduleController::class, 'store'])->name('admin.schedules.store');
+    Route::put('/admin/schedules/{schedule}', [BarberScheduleController::class, 'update'])->name('admin.schedules.update');
+    Route::delete('/admin/schedules/{schedule}', [BarberScheduleController::class, 'destroy'])->name('admin.schedules.destroy');
 });

@@ -28,7 +28,11 @@
     <main class="flex-1 w-full max-w-[992px] mx-auto px-4 py-8">
     @include('admin.barber')
 
-    @foreach (['jadwal' => 'Kelola Jadwal', 'reservasi' => 'Log Reservasi Pelanggan', 'produk' => 'Kelola Produk'] as $id => $judul)
+    <section id="tab-jadwal" class="panel hidden">
+        @include('admin.schedule')
+    </section>
+
+    @foreach (['reservasi' => 'Log Reservasi Pelanggan', 'produk' => 'Kelola Produk'] as $id => $judul)
         <section id="tab-{{ $id }}" class="panel hidden">
             <div class="bg-white rounded shadow-sm px-5 py-10 text-center text-sm text-gray-500">{{ $judul }} belum tersedia.</div>
         </section>
@@ -38,10 +42,18 @@
     <footer class="bg-white border-t border-gray-200 py-4 text-center text-xs text-gray-600">BARBERSHOP</footer>
 
     <script>
+        function openTab(name) {
+            document.querySelectorAll('.tab').forEach(t => ['bg-white', 'text-black', 'shadow-sm'].forEach(c => t.classList.toggle(c, t.dataset.tab === name)));
+            document.querySelectorAll('.panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + name));
+        }
+
         document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
-            document.querySelectorAll('.tab').forEach(t => ['bg-white', 'text-black', 'shadow-sm'].forEach(c => t.classList.toggle(c, t === tab)));
-            document.querySelectorAll('.panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab.dataset.tab));
+            openTab(tab.dataset.tab);
+            history.replaceState(null, '', '#' + tab.dataset.tab);
         }));
+
+        const awal = location.hash.slice(1) || @json($errors->getBag('jadwal')->any() ? 'jadwal' : null);
+        if (awal && document.getElementById('tab-' + awal)) openTab(awal);
     </script>
 </body>
 </html>
