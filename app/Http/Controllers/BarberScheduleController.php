@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BarberSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class BarberScheduleController extends Controller
 {
@@ -53,12 +54,19 @@ class BarberScheduleController extends Controller
             ],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time'   => ['required', 'date_format:H:i', 'after:start_time'],
-            'slot_quota' => ['required', 'integer', 'min:1', 'max:50'],
+
         ], [
             'schedule_date.unique' => 'Barber ini sudah punya jadwal di tanggal tersebut.',
             'end_time.after'       => 'Jam selesai harus setelah jam mulai.',
         ]);
+        [$sh, $sm] = array_map('intval', explode(':', $data['start_time']));
+        [$eh, $em] = array_map('intval', explode(':', $data['end_time']));
 
+        $data['slot_quota'] = intdiv(($eh * 60 + $em) - ($sh * 60 + $sm), 60);
+
+        if ($data['slot_quota'] < 1) {
+            throw ValidationException::withMessages(['end_time' => 'Durasi jadwal minimal 1 jam.',])->errorBag('jadwal');
+}
         $data['is_active'] = $request->boolean('is_active');
 
         return $data;

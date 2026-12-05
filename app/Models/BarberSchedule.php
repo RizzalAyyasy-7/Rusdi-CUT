@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+
 class BarberSchedule extends Model
 {
     protected $table = 'barber_schedules';

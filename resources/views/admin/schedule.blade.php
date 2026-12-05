@@ -272,15 +272,11 @@
                                class="mt-2 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-gray-50 focus:bg-white focus:border-gray-400 focus:ring-2 focus:ring-gray-100 outline-none transition">
                     </label>
 
-                    <label class="block">
+                    <div class="block">
                         <span class="text-xs font-semibold text-gray-700">Kuota Slot</span>
-                        <input type="number" name="slot_quota" min="1" max="50" required
-                               value="{{ old('slot_quota', $editing->slot_quota ?? 8) }}"
-                               class="mt-2 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-gray-50 focus:bg-white focus:border-gray-400 focus:ring-2 focus:ring-gray-100 outline-none transition">
-                        <span class="text-[11px] text-gray-400 mt-1 block">
-                            Maksimal 50 slot dalam satu jadwal.
-                        </span>
-                    </label>
+                            <p id="slot-preview" class="mt-2 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-gray-100 text-gray-600">-</p>
+                        <span class="text-[11px] text-gray-400 mt-1 block">Dihitung otomatis: 1 slot = 1 jam.</span>
+                    </div>
 
 
                     <label class="flex items-center gap-3 border border-gray-200 rounded-xl px-4 h-[42px] mt-8 cursor-pointer hover:bg-gray-50 transition">
@@ -317,5 +313,24 @@
             </form>
         </div>
     </div>
+    <script>
+    (function () {
+        const start = document.getElementById('jadwal-start');
+        const end = document.getElementById('jadwal-end');
+        const out = document.getElementById('slot-preview');
+        if (!start || !end || !out) return;
 
+        const toMin = v => { const [h, m] = v.split(':').map(Number); return h * 60 + m; };
+
+        function render() {
+            if (!start.value || !end.value) { out.textContent = '-'; return; }
+            const n = Math.floor((toMin(end.value) - toMin(start.value)) / 60);
+            out.textContent = n >= 1 ? n + ' slot' : 'Durasi minimal 1 jam.';
+        }
+
+        start.addEventListener('input', render);
+        end.addEventListener('input', render);
+        render();
+     })();
+    </script>
 </div>
