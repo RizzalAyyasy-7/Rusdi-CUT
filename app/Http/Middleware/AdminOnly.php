@@ -15,7 +15,7 @@ class AdminOnly
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->user() || $request->user()->role_id !== '2') {
+        if (! $request->user() || $request->user()->role_id !== 1) {
             abort(403, 'Anda tidak memiliki akses admin!');
         }
 

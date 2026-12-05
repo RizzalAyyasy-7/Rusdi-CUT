@@ -12,9 +12,15 @@ class barberRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'phone' => preg_replace('/[\s\-]/', '', (string) $this->input('phone')),
+        ]);
+    }
     /**
      * Get the validation rules that apply to the request.
      *
@@ -23,11 +29,10 @@ class barberRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:255',
-            'specialization' => 'required|string|max:255',
-            'phone' => 'required|regex:/^(\+62|62|0)8[0-9]{8,13}$/',
-            'email' => 'required|email|unique:barbers,email',
-            'status' => 'required|in:active,inactive',
+            'name' => ['required', 'string', 'max:255'],
+            'specialization' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'regex:/^(\+62|62|0)8[0-9]{8,13}$/'],
+            'email' => ['required', 'email', 'max:255', 'unique:barbers,email'],
         ];
     }
 
