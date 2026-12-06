@@ -43,7 +43,7 @@ class ReservasiPelangganController extends Controller
             'jadwal'   => $jadwal,
             'hariIni'  => $hariIni,
             'products' => Product::where('is_active', true)->orderBy('name')->get(),
-            'riwayat'  => Reservasi::with('barber')
+            'riwayat'  => Reservasi::with(['barber', 'products'])
                 ->where('user_id', Auth::id())
                 ->orderByDesc('reservation_date')
                 ->orderByDesc('time_slot')

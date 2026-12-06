@@ -115,58 +115,7 @@
         </section>
         @include('konfirmasi_reservasi', ['formId' => 'form-reservasi'])
         {{-- TAB: RIWAYAT --}}
-        <section id="tab-riwayat" class="hidden">
-            <div class="mb-6">
-                <h1 class="text-3xl font-bold text-textPrimary tracking-tight">Riwayat Reservasi Saya</h1>
-                <p class="text-sm text-textMuted mt-1">Daftar riwayat pemesanan jadwal cukur Anda.</p>
-            </div>
-
-            <hr class="border-gray-200 mb-8" />
-
-            @php
-                $riwayat = $riwayat ?? [];
-
-                $statusInfo = fn ($s) => match ($s) {
-                    'confirmed' => ['Selesai',    'bg-green-100 text-green-800'],
-                    'cancelled' => ['Dibatalkan', 'bg-red-100 text-red-700'],
-                    default     => ['Menunggu',   'bg-yellow-100 text-yellow-800'],
-                };
-            @endphp
-
-            <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-x-auto">
-                <table class="w-full text-sm text-left">
-                    <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase tracking-wider text-textSecondary">
-                        <tr>
-                            <th class="px-5 py-3 font-semibold">No</th>
-                            <th class="px-5 py-3 font-semibold">Barber</th>
-                            <th class="px-5 py-3 font-semibold">Tanggal</th>
-                            <th class="px-5 py-3 font-semibold">Jam</th>
-                            <th class="px-5 py-3 font-semibold">Status</th>
-                            <th class="px-5 py-3 font-semibold">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @forelse ($riwayat as $i => $row)
-                            @php [$label, $badge] = $statusInfo($row['status']); @endphp
-                            <tr>
-                                <td class="px-5 py-4">{{ $i + 1 }}</td>
-                                <td class="px-5 py-4 font-medium">{{ $row['barber_name'] }}</td>
-                                <td class="px-5 py-4">{{ $row['tanggal'] }}</td>
-                                <td class="px-5 py-4">{{ $row['jam'] }} WIB</td>
-                                <td class="px-5 py-4">
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold {{ $badge }}">{{ $label }}</span>
-                                </td>
-                                <td class="px-5 py-4"><span class="text-gray-400">-</span></td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="px-5 py-10 text-center text-textMuted">Belum ada riwayat reservasi.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </section>
+        @include('riwayat')
 
     </main>
 

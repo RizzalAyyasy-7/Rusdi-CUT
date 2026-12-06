@@ -7,7 +7,7 @@
         'done'      => ['Selesai',      'bg-blue-50 text-blue-700',     'bg-blue-500'],
     ];
 
-    $logReservasi = \App\Models\Reservasi::with(['user', 'barber'])
+    $logReservasi = \App\Models\Reservasi::with(['user', 'barber', 'products'])
         ->when(request('res_status'), fn ($q, $v) => $q->where('status', $v))
         ->when(request('res_tanggal'), fn ($q, $v) => $q->whereDate('reservation_date', $v))
         ->orderByRaw("case when status = 'pending' then 0 else 1 end")
@@ -102,6 +102,7 @@
                         <th class="px-5 py-4 font-semibold">ID Booking</th>
                         <th class="px-5 py-4 font-semibold">Pelanggan</th>
                         <th class="px-5 py-4 font-semibold">Barber</th>
+                        <th class="px-5 py-4 font-semibold">Produk</th>
                         <th class="px-5 py-4 font-semibold">Jadwal</th>
                         <th class="px-5 py-4 font-semibold">Status</th>
                         <th class="px-5 py-4 font-semibold text-right">Aksi</th>
@@ -115,6 +116,11 @@
                             $kode = '#RSV-' . str_pad($r->id, 3, '0', STR_PAD_LEFT);
                             $tanggal = \Carbon\Carbon::parse($r->reservation_date);
                             $jam = substr($r->time_slot, 0, 5);
+                            $daftarProduk = $r->products->map(fn ($p) => [
+                                'nama'     => $p->name,
+                                'qty'      => (int) $p->pivot->quantity,
+                                'subtotal' => (float) $p->pivot->unit_price * (int) $p->pivot->quantity,
+                            ])->values();
                         @endphp
 
                         <tr class="hover:bg-gray-50/70 transition-colors duration-150">
@@ -131,6 +137,17 @@
                             </td>
 
                             <td class="px-5 py-4 text-gray-700">{{ $r->barber->name ?? '-' }}</td>
+
+                            <td class="px-5 py-4 whitespace-normal min-w-[160px] max-w-[220px]">
+                                @forelse ($daftarProduk as $item)
+                                    <p class="text-xs text-gray-700 leading-5">
+                                        {{ $item['nama'] }}
+                                        <span class="text-gray-400">&times;{{ $item['qty'] }}</span>
+                                    </p>
+                                @empty
+                                    <span class="text-xs text-gray-400">-</span>
+                                @endforelse
+                            </td>
 
                             <td class="px-5 py-4">
                                 <span class="font-medium text-gray-800">{{ $tanggal->translatedFormat('d M Y') }}</span>
@@ -169,6 +186,7 @@
                                             data-jam="{{ $jam }} WIB"
                                             data-status="{{ $label }}"
                                             data-catatan="{{ $r->notes }}"
+                                            data-produk="{{ $daftarProduk->toJson() }}"
                                             data-dibuat="{{ $r->created_at?->translatedFormat('d M Y, H:i') }}">
                                         Detail
                                     </button>
@@ -193,7 +211,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-5 py-16 text-center">
+                            <td colspan="8" class="px-5 py-16 text-center">
                                 <p class="text-sm font-medium text-gray-700">
                                     Belum ada reservasi masuk
                                 </p>
@@ -234,6 +252,11 @@
             </dl>
 
             <div class="mt-4">
+                <p class="text-xs font-semibold text-gray-500">Produk Dipesan</p>
+                <div id="dr-produk" class="mt-1 bg-gray-50 border border-gray-100 rounded-xl px-3 py-2.5 text-sm text-gray-700 min-h-[44px]"></div>
+            </div>
+
+            <div class="mt-4">
                 <p class="text-xs font-semibold text-gray-500">Catatan</p>
                 <p id="dr-catatan" class="mt-1 bg-gray-50 border border-gray-100 rounded-xl px-3 py-2.5 text-sm text-gray-700 min-h-[44px]"></p>
             </div>
@@ -253,6 +276,44 @@
                 document.getElementById('dr-' + id).textContent = nilai && nilai.trim() !== '' ? nilai : '-';
             };
 
+            const rupiah = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+
+            const isiProduk = (json) => {
+                const wadah = document.getElementById('dr-produk');
+                wadah.replaceChildren();
+
+                let daftar = [];
+                try { daftar = JSON.parse(json || '[]'); } catch (e) {}
+
+                if (!daftar.length) {
+                    wadah.textContent = 'Tidak ada produk dipesan.';
+                    return;
+                }
+
+                let total = 0;
+                daftar.forEach(item => {
+                    total += item.subtotal;
+                    const baris = document.createElement('div');
+                    baris.className = 'flex justify-between gap-3 py-0.5';
+
+                    const kiri = document.createElement('span');
+                    kiri.textContent = item.nama + ' \u00d7' + item.qty;
+                    const kanan = document.createElement('span');
+                    kanan.className = 'text-gray-500';
+                    kanan.textContent = rupiah(item.subtotal);
+
+                    baris.append(kiri, kanan);
+                    wadah.appendChild(baris);
+                });
+
+                const jumlah = document.createElement('div');
+                jumlah.className = 'flex justify-between gap-3 pt-1.5 mt-1.5 border-t border-gray-200 font-semibold text-gray-900';
+                const l = document.createElement('span'); l.textContent = 'Total produk';
+                const r = document.createElement('span'); r.textContent = rupiah(total);
+                jumlah.append(l, r);
+                wadah.appendChild(jumlah);
+            };
+
             const tutup = () => {
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
@@ -262,6 +323,7 @@
                 const d = btn.dataset;
                 ['kode', 'user', 'email', 'barber', 'tanggal', 'jam', 'status', 'dibuat'].forEach(k => isi(k, d[k]));
                 isi('catatan', d.catatan || 'Tidak ada catatan tambahan.');
+                isiProduk(d.produk);
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
             }));
