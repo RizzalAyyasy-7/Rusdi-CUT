@@ -110,10 +110,10 @@
                 <h1 class="text-3xl font-bold text-textPrimary tracking-tight">Reservasi</h1>
                 <p class="text-sm text-textMuted mt-1">Pilih barber, tanggal, dan jam kunjungan Anda.</p>
             </div>
-            @include('reservasi')
+                @include('reservasi')
             </div>
         </section>
-
+        @include('konfirmasi_reservasi', ['formId' => 'form-reservasi'])
         {{-- TAB: RIWAYAT --}}
         <section id="tab-riwayat" class="hidden">
             <div class="mb-6">

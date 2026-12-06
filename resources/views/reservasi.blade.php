@@ -1,14 +1,10 @@
-<section id="tab-reservasi" class="hidden">
-    <div class="mb-6">
-        <h1 class="text-3xl font-bold text-textPrimary tracking-tight">Form Reservasi Jadwal Cukur</h1>
-        <p class="text-sm text-textMuted mt-1">Silakan pilih barber, tentukan tanggal, dan pilih slot jam layanan yang tersedia.</p>
-    </div>
-
+<div>
     @if (session('error_pelanggan'))
         <div class="mb-6 px-4 py-3 rounded-md bg-red-50 border border-red-200 text-sm text-red-700">{{ session('error_pelanggan') }}</div>
     @endif
 
-    <form id="form-reservasi" method="POST" action="{{ route('reservasi.konfirmasi') }}" class="space-y-10">
+    <form id="form-reservasi" method="POST" action="{{ route('reservasi.store') }}"
+          data-pelanggan="{{ auth()->user()->name ?? '' }}" data-biaya="{{ $biaya ?? '' }}" class="space-y-10">
         @csrf
         <input type="hidden" name="barber_id" id="r-barber">
         <input type="hidden" name="time_slot" id="r-jam">
@@ -30,7 +26,7 @@
                         <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-200 text-sm font-semibold text-gray-600">{{ $inisial }}</div>
                         <p class="font-semibold">{{ $barber->name }}</p>
                         <p class="text-xs text-textMuted">{{ $barber->specialization }}</p>
-                        <button type="button" data-id="{{ $barber->id }}" data-nama="{{ $barber->name }}"
+                        <button type="button" data-id="{{ $barber->id }}" data-nama="{{ $barber->name }}" data-spesialisasi="{{ $barber->specialization }}"
                                 class="pilih-barber mt-3 w-full rounded-sm bg-gray-200 py-2 text-sm font-medium">Pilih Barber</button>
                     </div>
                 @empty
@@ -70,9 +66,23 @@
 
     <div class="mt-12">
         <h2 class="font-semibold mb-4">3. Katalog Produk</h2>
-        @include('user.katalog')
+        @if ($products->isEmpty())
+            <p class="text-sm text-textMuted">Belum ada produk.</p>
+        @else
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                @foreach ($products as $produk)
+                    <div class="rounded-md bg-white p-4 shadow-sm">
+                        <p class="text-sm font-semibold">{{ $produk->name }}</p>
+                        <p class="mt-1 text-sm text-textMuted">Rp {{ number_format($produk->price, 0, ',', '.') }}</p>
+                        @if ($produk->stock <= 0)
+                            <span class="mt-2 inline-block rounded bg-gray-200 px-2 py-0.5 text-[11px] text-gray-600">Habis</span>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </div>
-</section>
+</div>
 
 <script>
 (() => {
@@ -141,7 +151,8 @@
         ringkasan();
 
         const barber = $('r-barber').value, tanggal = $('r-tanggal').value;
-        if (!barber || !tanggal) return pesanSlot('Pilih barber dan tanggal dulu.');
+        if (!barber) return pesanSlot('Pilih barber dulu.');
+        if (!tanggal) return pesanSlot('Pilih tanggal dulu.');
 
         const id = ++permintaan;
         pesanSlot('Memuat jam...');
@@ -181,6 +192,8 @@
         });
         $('r-barber').value = btn.dataset.id;
         namaBarber = btn.dataset.nama;
+        $('form-reservasi').dataset.barberNama = namaBarber;
+        $('form-reservasi').dataset.barberSpesialisasi = btn.dataset.spesialisasi || '';
         $('r-terpilih').textContent = 'Terpilih: ' + namaBarber;
         tampilTanggal(btn.dataset.id);
         muatSlot();

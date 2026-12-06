@@ -5,6 +5,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\BarberController;
 use App\Http\Controllers\BarberScheduleController;
+use App\Http\Controllers\ReservasiPelangganController;
+use App\Http\Controllers\ReservasiLogController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -18,11 +20,7 @@ Route::get('/admin/login', [AdminAuthController::class, 'showLogin'])->name('adm
 Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login.submit');
 Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 
-Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
-});
+
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/dashboard', [BarberController::class, 'index'])->name('admin.dashboard');
 
@@ -45,7 +43,11 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::delete('/admin/products/{product}', [\App\Http\Controllers\ProductController::class, 'destroy'])->name('admin.products.destroy');
 });
 
-Route::middleware(['auth', 'admin'])->group(function () {
-    Route::get('/admin/reservations', [\App\Http\Controllers\ReservasiLogController::class, 'index'])->name('admin.reservations.index');
-    Route::patch('/admin/reservations/{reservasi}', [\App\Http\Controllers\ReservasiLogController::class, 'update'])->name('admin.reservations.update');
-});
+Route::get('/admin/reservasi', [ReservasiLogController::class, 'index'])->name('admin.reservations.index');
+Route::match(['put', 'patch'], '/admin/reservasi/{reservasi}', [ReservasiLogController::class, 'update'])->name('admin.reservations.update');
+
+Route::get('/dashboard', [ReservasiPelangganController::class, 'index'])->name('dashboard');
+Route::get('/reservasi/slots', [ReservasiPelangganController::class, 'slots'])->name('reservasi.slots');
+Route::post('/reservasi', [ReservasiPelangganController::class, 'store'])->name('reservasi.store');
+Route::get('/reservasi/{reservasi}', [ReservasiPelangganController::class, 'show'])->name('reservasi.show');
+Route::match(['post', 'patch', 'put'], '/reservasi/{reservasi}/batal', [ReservasiPelangganController::class, 'batal'])->name('reservasi.batal');
