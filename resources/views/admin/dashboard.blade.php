@@ -33,7 +33,7 @@
     </section>
 
     <section id="tab-reservasi" class="panel hidden">
-        <div class="bg-white rounded shadow-sm px-5 py-10 text-center text-sm text-gray-500">Log Reservasi Pelanggan belum tersedia.</div>
+        @include('admin.reservation')
     </section>
 
     <section id="tab-produk" class="panel hidden">

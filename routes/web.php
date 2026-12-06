@@ -47,5 +47,5 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/reservations', [\App\Http\Controllers\ReservasiLogController::class, 'index'])->name('admin.reservations.index');
-    Route::put('/admin/reservations/{reservasi}', [\App\Http\Controllers\ReservasiLogController::class, 'update'])->name('admin.reservations.update');
+    Route::patch('/admin/reservations/{reservasi}', [\App\Http\Controllers\ReservasiLogController::class, 'update'])->name('admin.reservations.update');
 });
