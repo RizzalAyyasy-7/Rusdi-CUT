@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Role;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use App\Models\Categorie;
 
 class DatabaseSeeder extends Seeder
 {
@@ -18,6 +19,10 @@ class DatabaseSeeder extends Seeder
     {
         foreach (['admin', 'user'] as $name) {
             Role::firstOrCreate(['name' => $name]);
+        }
+
+        foreach (['Pomade', 'Hair Tonic', 'Hair Color'] as $name) {
+            Categorie::firstOrCreate(['name' => $name]);
         }
 
         User::firstOrCreate(
@@ -38,6 +43,6 @@ class DatabaseSeeder extends Seeder
             'role_id' => Role::where('name', 'user')->value('id'),
         ]);
 
-        
+
     }
 }
