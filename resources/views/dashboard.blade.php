@@ -110,11 +110,7 @@
                 <h1 class="text-3xl font-bold text-textPrimary tracking-tight">Reservasi</h1>
                 <p class="text-sm text-textMuted mt-1">Pilih barber, tanggal, dan jam kunjungan Anda.</p>
             </div>
-
-            <hr class="border-gray-200 mb-8" />
-
-            <div class="bg-white border border-gray-200 rounded-lg shadow-sm px-5 py-10 text-center text-textMuted text-sm">
-                Fitur reservasi belum tersedia.
+            @include('reservasi')
             </div>
         </section>
 
