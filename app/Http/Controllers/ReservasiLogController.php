@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Reservasi;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class ReservasiLogController extends Controller
+{
+    private const TRANSISI = [
+        'confirmed' => ['pending'],
+        'cancelled' => ['pending', 'confirmed'],
+    ];
+
+    public function index()
+    {
+        return $this->kembali();
+    }
+
+    public function update(Request $request, Reservasi $reservasi)
+    {
+        $data = $request->validate([
+            'status' => ['required', Rule::in(array_keys(self::TRANSISI))],
+        ]);
+
+        if (! in_array($reservasi->status, self::TRANSISI[$data['status']], true)) {
+            return $this->kembali(null, 'Status reservasi ini sudah berubah, muat ulang halaman.');
+        }
+
+        $reservasi->update(['status' => $data['status']]);
+
+        return $this->kembali(
+            $data['status'] === 'confirmed' ? 'Reservasi berhasil dikonfirmasi.' : 'Reservasi berhasil dibatalkan.'
+        );
+    }
+
+    private function kembali(?string $pesan = null, ?string $error = null)
+    {
+        $redirect = redirect()->to(route('admin.dashboard') . '#reservasi');
+
+        if ($pesan) {
+            $redirect->with('pesan_reservasi', $pesan);
+        }
+
+        if ($error) {
+            $redirect->with('error_reservasi', $error);
+        }
+
+        return $redirect;
+    }
+}

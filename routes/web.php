@@ -23,12 +23,6 @@ Route::middleware('auth')->group(function () {
         return view('dashboard');
     })->name('dashboard');
 });
-
-Route::middleware(['auth', 'admin'])->group(function () {
-    Route::get('/admin/dashboard', function () {
-        return view('admin.dashboard');
-    })->name('admin.dashboard');
-});
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/dashboard', [BarberController::class, 'index'])->name('admin.dashboard');
 
@@ -42,4 +36,16 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/admin/schedules', [BarberScheduleController::class, 'store'])->name('admin.schedules.store');
     Route::put('/admin/schedules/{schedule}', [BarberScheduleController::class, 'update'])->name('admin.schedules.update');
     Route::delete('/admin/schedules/{schedule}', [BarberScheduleController::class, 'destroy'])->name('admin.schedules.destroy');
+});
+
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/admin/products', [\App\Http\Controllers\ProductController::class, 'index'])->name('admin.products.index');
+    Route::post('/admin/products', [\App\Http\Controllers\ProductController::class, 'store'])->name('admin.products.store');
+    Route::put('/admin/products/{product}', [\App\Http\Controllers\ProductController::class, 'update'])->name('admin.products.update');
+    Route::delete('/admin/products/{product}', [\App\Http\Controllers\ProductController::class, 'destroy'])->name('admin.products.destroy');
+});
+
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/admin/reservations', [\App\Http\Controllers\ReservasiLogController::class, 'index'])->name('admin.reservations.index');
+    Route::put('/admin/reservations/{reservasi}', [\App\Http\Controllers\ReservasiLogController::class, 'update'])->name('admin.reservations.update');
 });
