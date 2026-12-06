@@ -37,5 +37,7 @@ class DatabaseSeeder extends Seeder
             'password' => '12345678',
             'role_id' => Role::where('name', 'user')->value('id'),
         ]);
+
+        
     }
 }

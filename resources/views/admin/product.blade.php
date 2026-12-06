@@ -17,13 +17,13 @@
 
 <div id="produk" class="space-y-6">
 
-    {{-- HEADER --}}
+
     <div>
         <h1 class="text-2xl font-bold tracking-tight text-gray-900">Kelola Produk</h1>
         <p class="text-sm text-gray-500 mt-1">Kelola daftar produk, harga, dan stok barbershop.</p>
     </div>
 
-    {{-- NOTIFIKASI --}}
+
     @if (session('pesan_produk'))
         <div class="flex items-center gap-3 bg-green-50 border border-green-100 text-green-700 rounded-xl px-4 py-3 text-sm">
             <span class="text-lg">✓</span>
@@ -31,7 +31,7 @@
         </div>
     @endif
 
-    {{-- PENCARIAN --}}
+    
     <div class="bg-white border border-gray-200 rounded-2xl p-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>

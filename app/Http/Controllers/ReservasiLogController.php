@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Reservasi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class ReservasiLogController extends Controller
@@ -28,7 +29,16 @@ class ReservasiLogController extends Controller
             return $this->kembali(null, 'Status reservasi ini sudah berubah, muat ulang halaman.');
         }
 
-        $reservasi->update(['status' => $data['status']]);
+        DB::transaction(function () use ($reservasi, $data) {
+            if ($data['status'] === 'cancelled') {
+                $reservasi->load('products');
+                foreach ($reservasi->products as $produk) {
+                    $produk->increment('stock', (int) $produk->pivot->quantity);
+                }
+            }
+
+            $reservasi->update(['status' => $data['status']]);
+        });
 
         return $this->kembali(
             $data['status'] === 'confirmed' ? 'Reservasi berhasil dikonfirmasi.' : 'Reservasi berhasil dibatalkan.'

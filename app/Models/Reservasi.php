@@ -26,4 +26,11 @@ class Reservasi extends Model
     {
         return $this->belongsTo(Barber::class);
     }
+
+    public function products()
+    {
+        return $this->belongsToMany(Product::class, 'reservation_product', 'reservasi_id', 'product_id')
+            ->withPivot(['quantity', 'unit_price'])
+            ->withTimestamps();
+    }
 }

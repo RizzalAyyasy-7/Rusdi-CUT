@@ -8,6 +8,7 @@
         @csrf
         <input type="hidden" name="barber_id" id="r-barber">
         <input type="hidden" name="time_slot" id="r-jam">
+        <div id="r-product-inputs"></div>
 
         <div>
             <div class="flex items-center justify-between mb-4">
@@ -53,7 +54,35 @@
                 <p class="col-span-full text-sm text-textMuted">Pilih barber dan tanggal dulu.</p>
             </div>
         </div>
-
+        <div class="mt-12">
+        <h2 class="font-semibold mb-4">3. Katalog Produk</h2>
+        @if ($products->isEmpty())
+            <p class="text-sm text-textMuted">Belum ada produk.</p>
+        @else
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                @foreach ($products as $produk)
+                    <div class="katalog-produk relative rounded-md bg-white p-4 shadow-sm {{ $produk->stock > 0 ? 'cursor-pointer transition hover:ring-2 hover:ring-black/20' : 'cursor-not-allowed opacity-60' }}"
+                         role="button" tabindex="{{ $produk->stock > 0 ? '0' : '-1' }}"
+                         data-id="{{ $produk->id }}" data-nama="{{ $produk->name }}"
+                         data-harga="{{ $produk->price }}" data-stok="{{ $produk->stock }}">
+                        <p class="text-sm font-semibold">{{ $produk->name }}</p>
+                        <p class="mt-1 text-sm text-textMuted">Rp {{ number_format($produk->price, 0, ',', '.') }}</p>
+                        @if ($produk->stock <= 0)
+                            <span class="mt-2 inline-block rounded bg-gray-200 px-2 py-0.5 text-[11px] text-gray-600">Habis</span>
+                        @else
+                            <p class="mt-2 text-xs text-textMuted">Stok: {{ $produk->stock }}</p>
+                            <div class="mt-3 hidden items-center justify-between rounded bg-gray-100 p-2 produk-jumlah">
+                                <button type="button" class="produk-kurang h-7 w-7 rounded bg-white text-sm font-bold" aria-label="Kurangi {{ $produk->name }}">-</button>
+                                <span class="produk-kuantitas text-sm font-semibold">1</span>
+                                <button type="button" class="produk-tambah h-7 w-7 rounded bg-white text-sm font-bold" aria-label="Tambah {{ $produk->name }}">+</button>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+</div><br>
         <div class="flex flex-wrap items-center justify-between gap-4 rounded-sm bg-gray-100 px-5 py-4">
             <div>
                 <p class="text-xs uppercase tracking-wider text-textMuted">Ringkasan Sementara</p>
@@ -64,25 +93,7 @@
         </div>
     </form>
 
-    <div class="mt-12">
-        <h2 class="font-semibold mb-4">3. Katalog Produk</h2>
-        @if ($products->isEmpty())
-            <p class="text-sm text-textMuted">Belum ada produk.</p>
-        @else
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                @foreach ($products as $produk)
-                    <div class="rounded-md bg-white p-4 shadow-sm">
-                        <p class="text-sm font-semibold">{{ $produk->name }}</p>
-                        <p class="mt-1 text-sm text-textMuted">Rp {{ number_format($produk->price, 0, ',', '.') }}</p>
-                        @if ($produk->stock <= 0)
-                            <span class="mt-2 inline-block rounded bg-gray-200 px-2 py-0.5 text-[11px] text-gray-600">Habis</span>
-                        @endif
-                    </div>
-                @endforeach
-            </div>
-        @endif
-    </div>
-</div>
+
 
 <script>
 (() => {
@@ -97,9 +108,11 @@
 
     let namaBarber = '';
     let permintaan = 0;
+    const produkDipilih = new Map();
 
     const tglPanjang = t => new Date(t + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
     const tglPendek  = t => new Date(t + 'T00:00:00Z').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const rupiah = nilai => 'Rp ' + new Intl.NumberFormat('id-ID').format(Number(nilai) || 0);
 
     function pesanSlot(teks) {
         const p = document.createElement('p');
@@ -110,10 +123,43 @@
 
     function ringkasan() {
         const lengkap = $('r-barber').value && $('r-tanggal').value && $('r-jam').value;
-        $('r-ringkas').textContent = lengkap
+        const totalProduk = [...produkDipilih.values()].reduce((total, produk) => total + (Number(produk.harga) * produk.quantity), 0);
+        const ringkasanJadwal = lengkap
             ? namaBarber + ' • ' + tglPanjang($('r-tanggal').value) + ' • ' + $('r-jam').value + ' WIB'
             : 'Belum ada pilihan';
+        const ringkasanProduk = produkDipilih.size
+            ? ' • ' + produkDipilih.size + ' produk (' + rupiah(totalProduk) + ')'
+            : '';
+        $('r-ringkas').textContent = ringkasanJadwal + ringkasanProduk;
         $('r-lanjut').disabled = !lengkap;
+    }
+
+    function perbaruiProduk() {
+        const container = $('r-product-inputs');
+        container.replaceChildren();
+
+        const daftar = [];
+        let total = 0;
+        produkDipilih.forEach(produk => {
+            const inputId = document.createElement('input');
+            inputId.type = 'hidden';
+            inputId.name = 'product_ids[]';
+            inputId.value = produk.id;
+            container.appendChild(inputId);
+
+            const inputQuantity = document.createElement('input');
+            inputQuantity.type = 'hidden';
+            inputQuantity.name = 'quantities[]';
+            inputQuantity.value = produk.quantity;
+            container.appendChild(inputQuantity);
+
+            daftar.push(produk.quantity + 'x ' + produk.nama);
+            total += Number(produk.harga) * produk.quantity;
+        });
+
+        $('form-reservasi').dataset.produk = daftar.join(', ');
+        $('form-reservasi').dataset.totalProduk = String(total);
+        ringkasan();
     }
 
     function pilihJam(jam) {
@@ -200,6 +246,76 @@
     }));
 
     $('r-tanggal').addEventListener('change', muatSlot);
+
+    document.querySelectorAll('.katalog-produk').forEach(kartu => {
+        if (Number(kartu.dataset.stok) <= 0) return;
+
+        const ubahPilihan = (pilih) => {
+            const id = kartu.dataset.id;
+            const jumlah = kartu.querySelector('.produk-kuantitas');
+            const kontrol = kartu.querySelector('.produk-jumlah');
+
+            if (pilih) {
+                produkDipilih.set(id, {
+                    id,
+                    nama: kartu.dataset.nama,
+                    harga: kartu.dataset.harga,
+                    quantity: 1,
+                });
+                kartu.classList.add('ring-2', 'ring-black');
+                if (jumlah) jumlah.textContent = '1';
+                if (kontrol) {
+                    kontrol.classList.remove('hidden');
+                    kontrol.classList.add('flex');
+                }
+            } else {
+                produkDipilih.delete(id);
+                kartu.classList.remove('ring-2', 'ring-black');
+                if (kontrol) {
+                    kontrol.classList.add('hidden');
+                    kontrol.classList.remove('flex');
+                }
+            }
+            perbaruiProduk();
+        };
+
+        kartu.addEventListener('click', e => {
+            if (e.target.closest('.produk-kurang, .produk-tambah')) return;
+            ubahPilihan(!produkDipilih.has(kartu.dataset.id));
+        });
+        kartu.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                ubahPilihan(!produkDipilih.has(kartu.dataset.id));
+            }
+        });
+
+        kartu.querySelector('.produk-kurang')?.addEventListener('click', e => {
+            e.stopPropagation();
+            const id = kartu.dataset.id;
+            const produk = produkDipilih.get(id);
+            if (!produk) return;
+            if (produk.quantity <= 1) {
+                ubahPilihan(false);
+                return;
+            }
+            produk.quantity -= 1;
+            kartu.querySelector('.produk-kuantitas').textContent = String(produk.quantity);
+            perbaruiProduk();
+        });
+
+        kartu.querySelector('.produk-tambah')?.addEventListener('click', e => {
+            e.stopPropagation();
+            const id = kartu.dataset.id;
+            const produk = produkDipilih.get(id);
+            if (!produk) return;
+            if (produk.quantity >= Number(kartu.dataset.stok)) return;
+            produk.quantity += 1;
+            kartu.querySelector('.produk-kuantitas').textContent = String(produk.quantity);
+            perbaruiProduk();
+        });
+    });
+
     ringkasan();
 })();
 </script>

@@ -31,11 +31,20 @@
                     <dt class="text-gray-600">Jam / Slot Waktu</dt>
                     <dd class="text-right font-medium text-gray-900" data-isi="jam"></dd>
                 </div>
+                <div data-baris="produk" class="flex items-start justify-between gap-4 border-b border-gray-200 py-3 text-sm">
+                    <dt class="text-gray-600">Produk Dipilih</dt>
+                    <dd class="text-right font-medium text-gray-900" data-isi="produk"></dd>
+                </div>
                 <div class="flex items-start justify-between gap-4 border-b border-gray-200 py-3 text-sm">
                     <dt class="text-gray-600">Status Pembayaran</dt>
                     <dd class="text-right font-medium text-gray-900">Bayar di Kasir (Offline)</dd>
                 </div>
             </dl>
+
+            <div data-baris="totalProduk" class="mt-3 hidden items-center justify-between rounded bg-gray-100 px-3 py-3">
+                <span class="text-sm font-semibold text-gray-900">Total Produk</span>
+                <span class="text-lg font-semibold text-gray-900" data-isi="totalProduk"></span>
+            </div>
 
             <div data-baris="biaya" class="mt-3 hidden items-center justify-between rounded bg-gray-100 px-3 py-3">
                 <span class="text-sm font-semibold text-gray-900">Biaya</span>
@@ -65,7 +74,7 @@
         const isi = (nama, nilai) => modal.querySelectorAll('[data-isi="' + nama + '"]').forEach(n => { n.textContent = nilai || ''; });
         const baris = (nama, tampil) => modal.querySelectorAll('[data-baris="' + nama + '"]').forEach(n => {
             n.classList.toggle('hidden', !tampil);
-            if (nama === 'biaya') n.classList.toggle('flex', tampil);
+            if (nama === 'biaya' || nama === 'totalProduk') n.classList.toggle('flex', tampil);
         });
 
         function formatTanggal(nilai) {
@@ -87,6 +96,8 @@
             const jamNilai = form.elements['time_slot'].value;
             const jam = jamNilai ? jamNilai.slice(0, 5) + ' WIB' : '';
             const biaya = formatRupiah(form.dataset.biaya);
+            const produk = form.dataset.produk || '';
+            const totalProduk = formatRupiah(form.dataset.totalProduk);
 
             isi('pelanggan', pelanggan);
             isi('barber', barber);
@@ -94,6 +105,8 @@
             isi('tanggal', tanggal);
             isi('jam', jam);
             isi('biaya', biaya);
+            isi('produk', produk);
+            isi('totalProduk', totalProduk);
 
             baris('pelanggan', !!pelanggan);
             baris('barber', !!barber);
@@ -101,6 +114,8 @@
             baris('tanggal', !!tanggal);
             baris('jam', !!jam);
             baris('biaya', !!biaya);
+            baris('produk', !!produk);
+            baris('totalProduk', !!totalProduk);
         }
 
         function buka() {

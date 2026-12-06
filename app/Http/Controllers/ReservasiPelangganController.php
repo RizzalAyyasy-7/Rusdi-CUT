@@ -93,27 +93,57 @@ class ReservasiPelangganController extends Controller
             return $this->ke('reservasi', error: 'Pilih barber, tanggal, dan jam dulu.');
         }
 
-        $reservasi = DB::transaction(function () use ($data, $request) {
+        $pilihanProduk = $this->pilihanProduk($request);
+        if ($pilihanProduk === null) {
+            return $this->ke('reservasi', error: 'Pilihan produk atau jumlah stok tidak valid.');
+        }
+
+        $hasil = DB::transaction(function () use ($data, $request, $pilihanProduk) {
             BarberSchedule::where('barber_id', $data['barber_id'])
                 ->whereDate('schedule_date', $data['reservation_date'])
                 ->lockForUpdate()
                 ->first();
 
             if (! $this->slotTersedia((int) $data['barber_id'], $data['reservation_date'], $data['time_slot'])) {
-                return null;
+                return ['reservasi' => null, 'error' => 'Maaf, jam itu baru saja dipesan orang lain. Silakan pilih jam lain.'];
             }
 
-            return Reservasi::create([
+            foreach ($pilihanProduk as $pilihan) {
+                $produk = Product::whereKey($pilihan['id'])
+                    ->where('is_active', true)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $produk || $produk->stock < $pilihan['quantity']) {
+                    return [
+                        'reservasi' => null,
+                        'error' => 'Stok produk tidak mencukupi. Silakan pilih jumlah yang lebih kecil.',
+                    ];
+                }
+            }
+
+            $reservasi = Reservasi::create([
                 'user_id'          => $request->user()->id,
                 'barber_id'        => $data['barber_id'],
                 'reservation_date' => $data['reservation_date'],
                 'time_slot'        => $data['time_slot'],
                 'status'           => 'pending',
             ]);
+
+            foreach ($pilihanProduk as $pilihan) {
+                $produk = Product::whereKey($pilihan['id'])->lockForUpdate()->firstOrFail();
+                $reservasi->products()->attach($produk->id, [
+                    'quantity' => $pilihan['quantity'],
+                    'unit_price' => $produk->price,
+                ]);
+                $produk->decrement('stock', $pilihan['quantity']);
+            }
+
+            return ['reservasi' => $reservasi, 'error' => null];
         });
 
-        if (! $reservasi) {
-            return $this->ke('reservasi', error: 'Maaf, jam itu baru saja dipesan orang lain. Silakan pilih jam lain.');
+        if (! $hasil['reservasi']) {
+            return $this->ke('reservasi', error: $hasil['error']);
         }
 
         return $this->ke('riwayat', pesan: 'Reservasi berhasil dibuat, menunggu persetujuan admin.');
@@ -143,7 +173,13 @@ class ReservasiPelangganController extends Controller
             return $this->ke('riwayat', error: 'Hanya reservasi yang masih menunggu yang bisa dibatalkan.');
         }
 
-        $reservasi->update(['status' => 'cancelled']);
+        DB::transaction(function () use ($reservasi) {
+            $reservasi->load('products');
+            foreach ($reservasi->products as $produk) {
+                $produk->increment('stock', (int) $produk->pivot->quantity);
+            }
+            $reservasi->update(['status' => 'cancelled']);
+        });
 
         return $this->ke('riwayat', pesan: 'Reservasi berhasil dibatalkan.');
     }
@@ -157,6 +193,34 @@ class ReservasiPelangganController extends Controller
         ]);
 
         return $validator->fails() ? null : $validator->validated();
+    }
+
+    private function pilihanProduk(Request $request): ?array
+    {
+        $validator = Validator::make($request->all(), [
+            'product_ids' => ['nullable', 'array'],
+            'product_ids.*' => ['integer', 'distinct', 'exists:products,id'],
+            'quantities' => ['nullable', 'array'],
+            'quantities.*' => ['integer', 'min:1', 'max:1000000'],
+        ]);
+
+        if ($validator->fails()) {
+            return null;
+        }
+
+        $ids = array_map('intval', $request->input('product_ids', []));
+        $quantities = $request->input('quantities', []);
+
+        if (count($ids) !== count($quantities)) {
+            return null;
+        }
+
+        return collect($ids)->map(function ($id, $index) use ($quantities) {
+            return [
+                'id' => $id,
+                'quantity' => (int) $quantities[$index],
+            ];
+        })->all();
     }
 
     private function slotTersedia(int $barberId, string $tanggal, string $jam): bool
