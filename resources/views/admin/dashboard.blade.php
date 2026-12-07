@@ -21,6 +21,7 @@
                 <button type="button" data-tab="jadwal" class="tab px-3 py-1.5 rounded">Kelola Jadwal</button>
                 <button type="button" data-tab="reservasi" class="tab px-3 py-1.5 rounded">Log Reservasi Pelanggan</button>
                 <button type="button" data-tab="produk" class="tab px-3 py-1.5 rounded">Kelola Produk</button>
+                <button type="button" data-tab="akun" class="tab px-3 py-1.5 rounded">Kelola Akun Admin</button>
             </nav>
         </div>
     </header>
@@ -38,6 +39,9 @@
 
     <section id="tab-produk" class="panel hidden">
         @include('admin.product')
+    </section>
+    <section id="tab-akun" class="panel hidden">
+        @include('admin.akun')
     </section>
 </main>
 
