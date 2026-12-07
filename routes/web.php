@@ -63,3 +63,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/katalog/pesanan/{order}/batal', [\App\Http\Controllers\OrderController::class, 'batal'])->name('katalog.batal');
 });
 
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/admin/orders', [\App\Http\Controllers\OrderLogController::class, 'index'])->name('admin.orders.index');
+    Route::match(['put', 'patch'], '/admin/orders/{order}', [\App\Http\Controllers\OrderLogController::class, 'update'])->name('admin.orders.update');
+});

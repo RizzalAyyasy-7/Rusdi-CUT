@@ -20,6 +20,7 @@
                 <button type="button" data-tab="barber" class="tab px-3 py-1.5 rounded bg-white text-black shadow-sm">Data Barber</button>
                 <button type="button" data-tab="jadwal" class="tab px-3 py-1.5 rounded">Kelola Jadwal</button>
                 <button type="button" data-tab="reservasi" class="tab px-3 py-1.5 rounded">Log Reservasi Pelanggan</button>
+                <button type="button" data-tab="katalog" class="tab px-3 py-1.5 rounded">Log Katalog</button>
                 <button type="button" data-tab="produk" class="tab px-3 py-1.5 rounded">Kelola Produk</button>
                 <button type="button" data-tab="akun" class="tab px-3 py-1.5 rounded">Kelola Akun Admin</button>
             </nav>
@@ -35,6 +36,10 @@
 
     <section id="tab-reservasi" class="panel hidden">
         @include('admin.reservation')
+    </section>
+
+    <section id="tab-katalog" class="panel hidden">
+        @include('admin.order')
     </section>
 
     <section id="tab-produk" class="panel hidden">
