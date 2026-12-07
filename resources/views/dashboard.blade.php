@@ -37,6 +37,7 @@
             <nav class="bg-gray-100 p-1 rounded-md flex items-center space-x-1 border border-gray-200">
                 <a href="#about"     data-tab="about"     class="bg-white text-textPrimary font-semibold px-4 py-1.5 rounded text-sm shadow-sm transition-all">About</a>
                 <a href="#reservasi" data-tab="reservasi" class="text-textSecondary hover:text-textPrimary font-medium px-4 py-1.5 rounded text-sm transition-all">Reservasi</a>
+                <a href="#katalog"   data-tab="katalog"   class="text-textSecondary hover:text-textPrimary font-medium px-4 py-1.5 rounded text-sm transition-all">Katalog</a>
                 <a href="#riwayat"   data-tab="riwayat"   class="text-textSecondary hover:text-textPrimary font-medium px-4 py-1.5 rounded text-sm transition-all">Riwayat</a>
 
                 <form method="POST" action="{{ route('logout') }}">
@@ -114,6 +115,8 @@
             </div>
         </section>
         @include('konfirmasi_reservasi', ['formId' => 'form-reservasi'])
+        {{-- TAB: KATALOG PRODUK --}}
+        @include('katalog')
         {{-- TAB: RIWAYAT --}}
         @include('riwayat')
 
@@ -126,7 +129,7 @@
     <script>
         lucide.createIcons();
 
-        const TABS = ['about', 'reservasi', 'riwayat'];
+        const TABS = ['about', 'reservasi', 'katalog', 'riwayat'];
         const ACTIVE = 'bg-white text-textPrimary font-semibold px-4 py-1.5 rounded text-sm shadow-sm transition-all';
         const IDLE   = 'text-textSecondary hover:text-textPrimary font-medium px-4 py-1.5 rounded text-sm transition-all';
 

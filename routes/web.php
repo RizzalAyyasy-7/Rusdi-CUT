@@ -57,3 +57,9 @@ Route::get('/reservasi/slots', [ReservasiPelangganController::class, 'slots'])->
 Route::post('/reservasi', [ReservasiPelangganController::class, 'store'])->name('reservasi.store');
 Route::get('/reservasi/{reservasi}', [ReservasiPelangganController::class, 'show'])->name('reservasi.show');
 Route::match(['post', 'patch', 'put'], '/reservasi/{reservasi}/batal', [ReservasiPelangganController::class, 'batal'])->name('reservasi.batal');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/katalog/checkout', [\App\Http\Controllers\OrderController::class, 'store'])->name('katalog.checkout');
+    Route::patch('/katalog/pesanan/{order}/batal', [\App\Http\Controllers\OrderController::class, 'batal'])->name('katalog.batal');
+});
+
