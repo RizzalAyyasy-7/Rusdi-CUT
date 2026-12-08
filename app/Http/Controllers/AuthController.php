@@ -66,10 +66,13 @@ class AuthController extends Controller
                 ->onlyInput('username');
         }
 
-        if (Auth::user()->role_id !== 2) {
+        $roleId = (int) Auth::user()->role_id;
+            if (! in_array($roleId, [1, 2], true)) {
             Auth::logout();
-            return back()->withErrors(['username' => 'Akun ini bukan akun pelanggan!']);
+            return back()->withErrors(['username' => 'Akun tidak punya akses!']);
         }
+        $request->session()->regenerate();
+        return redirect()->intended($roleId === 1 ? '/admin/dashboard' : '/dashboard');
 
         $request->session()->regenerate();
 

@@ -9,8 +9,12 @@ use App\Http\Controllers\ReservasiPelangganController;
 use App\Http\Controllers\ReservasiLogController;
 
 Route::get('/', function () {
-    return view('welcome');
-});
+    return view('welcome', [
+        'barbers'  => \App\Models\Barber::active()->orderBy('id')->get(),
+        'services' => \App\Models\Service::where('is_active', true)->orderBy('id')->get(),
+        'products' => \App\Models\Product::where('is_active', true)->orderBy('name')->take(4)->get(),
+    ]);
+})->name('home');
 Route::get('/login', [App\Http\Controllers\AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [App\Http\Controllers\AuthController::class, 'login']);
 Route::post('/logout', [App\Http\Controllers\AuthController::class, 'logout'])->name('logout');

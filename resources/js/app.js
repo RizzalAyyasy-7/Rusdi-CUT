@@ -1,1 +1,17 @@
-//
+import { createIcons, ArrowRight, ArrowLeft, ArrowUpRight, Eye, EyeOff, MapPin, Clock, Phone } from 'lucide';
+
+const icons = { ArrowRight, ArrowLeft, ArrowUpRight, Eye, EyeOff, MapPin, Clock, Phone };
+const draw = () => createIcons({ icons });
+
+document.addEventListener('DOMContentLoaded', draw);
+
+document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-toggle-password]');
+    if (!btn) return;
+    const input = document.getElementById(btn.dataset.togglePassword);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.innerHTML = `<i data-lucide="${input.type === 'password' ? 'eye' : 'eye-off'}" class="w-4 h-4"></i>`;
+    draw();
+});
+
+setTimeout(() => document.querySelectorAll('[data-toast]').forEach(t => t.remove()), 4000);

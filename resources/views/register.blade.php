@@ -1,83 +1,55 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Barbershop - Register</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; }</style>
-</head>
-<body class="min-h-screen flex flex-col justify-between items-center p-4 sm:p-6 bg-gray-50 text-gray-900 antialiased">
+@extends('layouts.app')
+@section('title', 'Daftar - Rusdi Cut')
 
-    @if ($errors->any())
-        <div class="fixed top-5 right-5 z-50 bg-gray-900 text-white px-5 py-3 rounded-lg shadow-lg text-sm font-medium">
-            {{ $errors->first() }}
-        </div>
-    @endif
+@php
+    $fields = [
+        ['name', 'Nama lengkap', 'text', 'name'],
+        ['username', 'Username', 'text', 'username'],
+        ['email', 'Email', 'email', 'email'],
+    ];
+@endphp
 
-    <div class="w-full flex-grow flex items-center justify-center py-8">
-        <div class="w-full max-w-[440px]">
-            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 sm:p-8">
-                <div class="text-center mb-6">
-                    <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Daftar Akun</h1>
-                    <p class="text-xs text-gray-600 mt-2">Buat akun pelanggan untuk mulai booking</p>
-                </div>
-
-                <div class="border-b border-gray-100 my-4"></div>
-
-                <form method="POST" action="{{ route('register') }}" class="space-y-4">
-                    @csrf
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-900 mb-1.5">Nama Lengkap</label>
-                        <input type="text" name="name" value="{{ old('name') }}" required
-                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-black focus:border-black transition-colors">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-900 mb-1.5">Username</label>
-                        <input type="text" name="username" value="{{ old('username') }}" required
-                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-black focus:border-black transition-colors">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-900 mb-1.5">Email</label>
-                        <input type="email" name="email" value="{{ old('email') }}" required
-                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-black focus:border-black transition-colors">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-900 mb-1.5">Password</label>
-                        <input type="password" name="password" required
-                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-black focus:border-black transition-colors">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-900 mb-1.5">Konfirmasi Password</label>
-                        <input type="password" name="password_confirmation" required
-                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-black focus:border-black transition-colors">
-                    </div>
-
-                    <div class="pt-2">
-                        <button type="submit"
-                            class="w-full bg-black hover:bg-gray-800 text-white font-medium py-2.5 px-4 rounded-md text-sm transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-black">
-                            Daftar
-                        </button>
-                    </div>
-                </form>
-
-                <div class="border-b border-gray-100 my-6"></div>
-
-                <div class="text-center text-xs text-gray-600">
-                    Sudah punya akun?
-                    <a href="{{ route('login') }}" class="font-bold text-gray-900 hover:underline">Login di sini</a>
-                </div>
+@section('content')
+<main class="grid min-h-screen lg:grid-cols-2">
+    <section class="relative min-h-60 overflow-hidden bg-flame text-snow lg:min-h-screen">
+        <img src="{{ asset('img/shop.png') }}" alt="" class="duo absolute inset-0 h-full w-full object-cover">
+        <div class="relative flex h-full flex-col justify-between p-6 md:p-10">
+            <div class="flex items-center justify-between">
+                <x-logo dark />
+                <a href="{{ url('/') }}" class="eyebrow inline-flex items-center gap-2 hover:underline"><i data-lucide="arrow-left" class="h-4 w-4"></i>Beranda</a>
             </div>
+            <h1 class="wordmark text-[22vw] lg:text-[9rem] xl:text-[11rem]">Daftar<span class="text-ink">.</span></h1>
         </div>
-    </div>
+    </section>
 
-    <footer class="py-4 text-center text-xs font-semibold tracking-widest text-gray-500 uppercase">
-        BarberShop
-    </footer>
-</body>
-</html>
+    <section class="flex items-center justify-center p-6 md:p-12">
+        <form method="POST" action="{{ route('register') }}" class="rise w-full max-w-md">
+            @csrf
+            <p class="eyebrow text-flame">Akun pelanggan</p>
+            <h2 class="display mt-2 text-4xl md:text-5xl">Buat akun<br><span class="text-flame">&rarr;</span> mulai booking.</h2>
+
+            <div class="mt-8 flex flex-col gap-4">
+                @foreach ($fields as [$name, $label, $type, $auto])
+                    <label class="flex flex-col gap-2"><span class="eyebrow">{{ $label }}</span>
+                        <input class="field" type="{{ $type }}" name="{{ $name }}" value="{{ old($name) }}" required autocomplete="{{ $auto }}">
+                    </label>
+                @endforeach
+                @foreach ([['password', 'Password'], ['password_confirmation', 'Konfirmasi password']] as [$name, $label])
+                    <label class="flex flex-col gap-2"><span class="eyebrow">{{ $label }}</span>
+                        <span class="relative">
+                            <input id="{{ $name }}" class="field pr-12" type="password" name="{{ $name }}" required autocomplete="new-password">
+                            <button type="button" data-toggle-password="{{ $name }}" class="absolute inset-y-0 right-0 grid w-12 place-items-center text-mute hover:text-ink" aria-label="Tampilkan password"><i data-lucide="eye" class="h-4 w-4"></i></button>
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+
+            <button type="submit" class="group mt-8 inline-flex w-full items-center justify-between rounded-full bg-ink py-1.5 pl-6 pr-1.5 font-bold uppercase tracking-wide text-snow transition-colors hover:bg-flame">
+                Daftar<span class="grid h-10 w-10 place-items-center rounded-full bg-flame transition-colors group-hover:bg-ink"><i data-lucide="arrow-right" class="h-4 w-4"></i></span>
+            </button>
+
+            <p class="mt-6 text-center text-sm text-mute">Sudah punya akun? <a href="{{ route('login') }}" class="font-bold text-ink hover:text-flame">Login di sini</a></p>
+        </form>
+    </section>
+</main>
+@endsection
