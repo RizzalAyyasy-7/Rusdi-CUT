@@ -12,15 +12,15 @@ use Illuminate\Support\Facades\Validator;
 class OrderController extends Controller
 {
     public const STATUS = [
-        'pending'   => ['Menunggu',   'bg-gray-200 text-gray-800'],
-        'done'      => ['Selesai',    'bg-black text-white'],
+        'pending' => ['Menunggu',   'bg-gray-200 text-gray-800'],
+        'done' => ['Selesai',    'bg-black text-white'],
         'cancelled' => ['Dibatalkan', 'bg-red-100 text-red-700'],
     ];
 
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'items'   => ['required', 'array', 'min:1'],
+            'items' => ['required', 'array', 'min:1'],
             'items.*' => ['integer', 'min:1', 'max:1000'],
         ]);
 
@@ -47,14 +47,14 @@ class OrderController extends Controller
 
             foreach ($items as $id => $jumlah) {
                 if ($produk[$id]->stock < $jumlah) {
-                    return ['order' => null, 'error' => 'Stok "' . $produk[$id]->name . '" tidak mencukupi.'];
+                    return ['order' => null, 'error' => 'Stok "'.$produk[$id]->name.'" tidak mencukupi.'];
                 }
             }
 
             $order = Order::create([
                 'user_id' => $request->user()->id,
-                'total'   => 0,
-                'status'  => 'pending',
+                'total' => 0,
+                'status' => 'pending',
             ]);
 
             $total = 0;
@@ -62,10 +62,10 @@ class OrderController extends Controller
                 $p = $produk[$id];
 
                 $order->items()->create([
-                    'product_id'   => $p->id,
+                    'product_id' => $p->id,
                     'product_name' => $p->name,
-                    'quantity'     => $jumlah,
-                    'unit_price'   => $p->price,
+                    'quantity' => $jumlah,
+                    'unit_price' => $p->price,
                 ]);
 
                 $p->decrement('stock', $jumlah);
@@ -81,7 +81,7 @@ class OrderController extends Controller
             return $this->ke('katalog', error: $hasil['error']);
         }
 
-        return $this->ke('riwayat', pesan: 'Pesanan berhasil dibuat. Silakan bayar di kasir.');
+        return $this->ke('katalog', pesan: 'Pesanan berhasil dibuat. Silakan bayar di kasir.');
     }
 
     public function batal(Order $order)
@@ -108,15 +108,15 @@ class OrderController extends Controller
         });
 
         if (! $dibatalkan) {
-            return $this->ke('riwayat', error: 'Hanya pesanan yang masih menunggu yang bisa dibatalkan.');
+            return $this->ke('katalog', error: 'Hanya pesanan yang masih menunggu yang bisa dibatalkan.');
         }
 
-        return $this->ke('riwayat', pesan: 'Pesanan berhasil dibatalkan.');
+        return $this->ke('katalog', pesan: 'Pesanan berhasil dibatalkan.');
     }
 
     private function ke(string $tab, ?string $pesan = null, ?string $error = null)
     {
-        $redirect = redirect()->to(route('dashboard') . '#' . $tab);
+        $redirect = redirect()->to(route('dashboard').'#'.$tab);
 
         if ($pesan) {
             $redirect->with('status', $pesan);

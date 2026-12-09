@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Middleware\AdminOnly;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,12 +15,16 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-        'admin' => \App\Http\Middleware\AdminOnly::class,
+            'admin' => AdminOnly::class,
         ]);
 
-        $middleware->redirectGuestsTo(fn (Request $request) =>
-        $request->is('admin/*') ? route('admin.login') : route('login')
-    );
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: AdminOnly::class,
+        );
+
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin/*') ? route('admin.login') : route('login')
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
