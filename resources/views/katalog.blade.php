@@ -1,23 +1,9 @@
-@php
-    $pesananSaya = \App\Models\Order::with('items')
-        ->where('user_id', auth()->id())
-        ->latest()
-        ->get();
-
-    $labelPesanan = \App\Http\Controllers\OrderController::STATUS;
-    $badgePesanan = ['pending' => 'bg-ink/10 text-ink', 'done' => 'bg-ink text-snow', 'cancelled' => 'bg-red-100 text-red-700'];
-@endphp
-
 <section id="tab-katalog" class="panel hidden">
     <div class="rise">
         <p class="eyebrow text-flame">Katalog</p>
         <h1 class="display mt-2 text-balance text-5xl md:text-7xl">Beli produk,<br><span class="text-flame">&rarr;</span> tanpa reservasi.</h1>
-        <p class="mt-4 max-w-xl text-sm text-mute">Pilih produk perawatan, lalu checkout. Pembayaran dilakukan di kasir.</p>
+        <p class="mt-4 max-w-xl text-sm text-mute">Pilih produk perawatan, lalu checkout. Pembayaran dilakukan di kasir. Pesananmu bisa dilihat di tab <a href="{{ route('dashboard') }}#riwayat" class="font-bold underline hover:text-flame">Riwayat</a>.</p>
     </div>
-
-    @if (session('error_katalog'))
-        <div class="mt-8 rounded-2xl bg-red-100 px-4 py-3 text-sm font-semibold text-red-700">{{ session('error_katalog') }}</div>
-    @endif
 
     <form id="k-form" method="POST" action="{{ route('katalog.checkout') }}" class="mt-10">
         @csrf
@@ -84,54 +70,6 @@
                 <button type="button" id="k-batal" class="rounded-full border border-ink/20 px-5 py-2.5 text-sm font-bold uppercase tracking-wide hover:border-ink">Ubah</button>
                 <button type="button" id="k-konfirmasi" class="rounded-full bg-ink px-6 py-2.5 text-sm font-bold uppercase tracking-wide text-snow hover:bg-flame disabled:opacity-60">Konfirmasi pesanan</button>
             </div>
-        </div>
-    </div>
-
-    {{-- PESANAN SAYA --}}
-    <div class="mt-16">
-        <h2 class="display mb-4 text-2xl">Pesanan produk saya</h2>
-
-        <div class="overflow-x-auto rounded-3xl bg-snow">
-            <table class="w-full text-left text-sm">
-                <thead class="border-b border-ink/10 text-xs uppercase tracking-wider text-mute">
-                    <tr>
-                        @foreach (['No', 'ID Pesanan', 'Produk', 'Total', 'Tanggal', 'Status', 'Aksi'] as $h)
-                            <th class="px-5 py-4 font-semibold">{{ $h }}</th>
-                        @endforeach
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-ink/10">
-                    @forelse ($pesananSaya as $o)
-                        <tr>
-                            <td class="px-5 py-4 text-mute">{{ $loop->iteration }}</td>
-                            <td class="whitespace-nowrap px-5 py-4 font-bold">#ORD-{{ str_pad($o->id, 3, '0', STR_PAD_LEFT) }}</td>
-                            <td class="min-w-[160px] px-5 py-4 text-xs">
-                                @foreach ($o->items as $item)
-                                    <p class="leading-5">{{ $item->product_name }} <span class="text-mute">&times;{{ $item->quantity }}</span></p>
-                                @endforeach
-                            </td>
-                            <td class="whitespace-nowrap px-5 py-4 font-bold">Rp {{ number_format($o->total, 0, ',', '.') }}</td>
-                            <td class="whitespace-nowrap px-5 py-4">{{ $o->created_at?->locale('id')->translatedFormat('d F Y, H:i') }}</td>
-                            <td class="px-5 py-4">
-                                <span class="whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold {{ $badgePesanan[$o->status] ?? $badgePesanan['pending'] }}">{{ $labelPesanan[$o->status][0] ?? $o->status }}</span>
-                            </td>
-                            <td class="whitespace-nowrap px-5 py-4">
-                                @if ($o->status === 'pending')
-                                    <form method="POST" action="{{ route('katalog.batal', $o) }}" onsubmit="return confirm('Yakin batalkan pesanan ini?')">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="font-bold text-red-600 underline">Batal</button>
-                                    </form>
-                                @else
-                                    <span class="text-mute">-</span>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="7" class="px-5 py-12 text-center text-mute">Belum ada pesanan produk.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
         </div>
     </div>
 </section>
