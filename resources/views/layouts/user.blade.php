@@ -1,11 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
+<div class="flex min-h-screen flex-col">
 <header class="sticky top-0 z-30 border-b border-ink/10 bg-paper/90 backdrop-blur">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 md:px-8">
         <x-logo />
         <nav class="flex items-center gap-1 rounded-full bg-snow p-1 text-xs font-bold uppercase tracking-wide md:text-sm" aria-label="Utama">
-            @foreach (['about' => 'About', 'reservasi' => 'Reservasi', 'riwayat' => 'Riwayat'] as $k => $l)
+            @foreach (['about' => 'About', 'reservasi' => 'Reservasi', 'katalog' => 'Katalog', 'riwayat' => 'Riwayat'] as $k => $l)
                 <a href="{{ route('dashboard') }}#{{ $k }}" data-tab="{{ $k }}" class="rounded-full px-3 py-2 text-mute hover:text-ink md:px-5">{{ $l }}</a>
             @endforeach
             <form method="POST" action="{{ route('logout') }}">@csrf
@@ -15,7 +16,7 @@
     </div>
 </header>
 
-<main class="mx-auto w-full max-w-7xl px-4 py-10 md:px-8">
+<main class="mx-auto w-full max-w-7xl flex-1 px-4 py-10 md:px-8">
     @if (session('error_pelanggan'))
         <div class="mb-6 rounded-2xl bg-red-100 px-4 py-3 text-sm font-semibold text-red-700">{{ session('error_pelanggan') }}</div>
     @endif
@@ -23,6 +24,7 @@
 </main>
 
 <footer class="border-t border-ink/10 py-6 text-center text-xs font-semibold uppercase tracking-widest text-mute">Rusdi Cut Barbershop</footer>
+</div>
 
 @push('scripts')
 <script>

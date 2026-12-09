@@ -27,6 +27,20 @@
         @endforeach
     </dl>
 
+    @if (($produk ?? collect())->isNotEmpty())
+        @php $totalProduk = $produk->sum('subtotal'); @endphp
+        <div class="mt-4 rounded-3xl bg-snow p-6 text-sm">
+            <p class="eyebrow text-mute">Produk tambahan</p>
+            @foreach ($produk as $item)
+                <div class="flex justify-between gap-4 border-b border-ink/10 py-3">
+                    <span>{{ $item['nama'] }} <span class="text-mute">&times;{{ $item['qty'] }}</span></span>
+                    <span class="font-bold">Rp {{ number_format($item['subtotal'], 0, ',', '.') }}</span>
+                </div>
+            @endforeach
+            <div class="flex justify-between pt-3 font-black"><span>Total produk</span><span>Rp {{ number_format($totalProduk, 0, ',', '.') }}</span></div>
+        </div>
+    @endif
+
     @if ($mode === 'konfirmasi' && $pilihan)
         <form method="POST" action="{{ route('reservasi.store') }}" class="mt-6 flex justify-end">@csrf
             @foreach (['barber_id', 'reservation_date', 'time_slot'] as $f)<input type="hidden" name="{{ $f }}" value="{{ $pilihan[$f] }}">@endforeach
