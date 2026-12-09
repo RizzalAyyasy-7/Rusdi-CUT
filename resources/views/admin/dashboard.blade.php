@@ -1,70 +1,75 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Admin - Barbershop</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>body { font-family: 'Inter', sans-serif; }</style>
-</head>
-<body class="min-h-screen flex flex-col bg-[#f9f9f9] text-gray-900 antialiased">
+@extends('layouts.admin')
+@section('title', 'Dashboard Admin - Rusdi Cut')
 
-    <header class="bg-white border-b border-gray-200">
-        <div class="max-w-[1088px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-4">
-                <span class="text-3xl leading-none">💈</span>
-                <span class="font-bold tracking-wide">BARBERSHOP</span>
-            </div>
-            <nav class="flex flex-wrap gap-1 p-1 bg-gray-100 border border-gray-200 rounded text-sm text-gray-600">
-                <button type="button" data-tab="barber" class="tab px-3 py-1.5 rounded bg-white text-black shadow-sm">Data Barber</button>
-                <button type="button" data-tab="jadwal" class="tab px-3 py-1.5 rounded">Kelola Jadwal</button>
-                <button type="button" data-tab="reservasi" class="tab px-3 py-1.5 rounded">Log Reservasi Pelanggan</button>
-                <button type="button" data-tab="katalog" class="tab px-3 py-1.5 rounded">Log Katalog</button>
-                <button type="button" data-tab="produk" class="tab px-3 py-1.5 rounded">Kelola Produk</button>
-                <button type="button" data-tab="akun" class="tab px-3 py-1.5 rounded">Kelola Akun Admin</button>
-            </nav>
+@php
+    $now = \Illuminate\Support\Carbon::now('Asia/Jakarta');
+    $hari = $now->toDateString();
+    $statusInfo = [
+        'pending' => ['Menunggu', 'bg-ink/10 text-ink'], 'confirmed' => ['Dikonfirmasi', 'bg-green-100 text-green-800'], 'done' => ['Selesai', 'bg-ink text-snow'],
+        'rejected' => ['Ditolak', 'bg-red-100 text-red-700'], 'cancelled' => ['Dibatalkan', 'bg-red-100 text-red-700'],
+    ];
+    $wrap = 'overflow-x-auto rounded-3xl bg-snow';
+    $th = 'px-5 py-4 font-semibold';
+    $btn = 'rounded-full border border-ink/20 px-3 py-1.5 text-xs font-bold hover:border-ink';
+    $btnRed = 'rounded-full border border-red-200 px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50';
+    $ok = 'mt-6 rounded-2xl bg-green-100 px-4 py-3 text-sm font-semibold text-green-800';
+
+    $hariIni = \App\Models\Reservasi::with(['user', 'barber'])->whereDate('reservation_date', $hari)->orderBy('time_slot')->get();
+    $menunggu = \App\Models\Reservasi::where('status', 'pending')->count();
+    $harga = \App\Models\Service::where('is_active', true)->orderBy('id')->value('price') ?? 0;
+    $omzet = $hariIni->whereNotIn('status', ['cancelled', 'rejected'])->count() * $harga;
+    $minggu = collect(range(6, 0))->map(fn ($i) => $now->copy()->subDays($i));
+    $hitung = \App\Models\Reservasi::whereBetween('reservation_date', [$minggu->first()->toDateString(), $hari])->whereNotIn('status', ['cancelled', 'rejected'])->get()
+        ->groupBy(fn ($r) => \Illuminate\Support\Carbon::parse($r->reservation_date)->toDateString())->map->count();
+    $maks = max(1, $minggu->map(fn ($d) => $hitung[$d->toDateString()] ?? 0)->max());
+    $stokTipis = \App\Models\Product::where('is_active', true)->where('stock', '<', 5)->orderBy('stock')->get();
+    $kartu = [
+        ['Reservasi hari ini', str_pad($hariIni->count(), 2, '0', STR_PAD_LEFT), 'calendar-check', 'bg-ink text-snow'],
+        ['Perlu konfirmasi', str_pad($menunggu, 2, '0', STR_PAD_LEFT), 'clock', 'bg-flame text-snow'],
+        ['Estimasi omzet', 'Rp ' . number_format($omzet, 0, ',', '.'), 'wallet', 'bg-snow'],
+        ['Barber aktif', str_pad(\App\Models\Barber::active()->count(), 2, '0', STR_PAD_LEFT), 'scissors', 'bg-snow'],
+    ];
+@endphp
+
+@section('page')
+<section id="tab-dashboard" class="panel rise flex flex-col gap-6">
+    <div><p class="eyebrow text-mute">{{ $now->locale('id')->translatedFormat('l, d F Y') }}</p><h1 class="display mt-2 text-4xl md:text-5xl">Halo, <span class="text-flame">Admin.</span></h1></div>
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        @foreach ($kartu as [$l, $v, $i, $c])
+            <article class="flex flex-col gap-6 rounded-2xl {{ $c }} p-5"><div class="flex items-start justify-between"><p class="eyebrow opacity-80">{{ $l }}</p><i data-lucide="{{ $i }}" class="h-5 w-5 opacity-80"></i></div><p class="display {{ strlen($v) > 6 ? 'text-2xl md:text-3xl' : 'text-5xl' }}">{{ $v }}</p></article>
+        @endforeach
+    </div>
+    <div class="grid gap-4 lg:grid-cols-3">
+        <article class="rounded-2xl bg-snow p-5 md:p-6 lg:col-span-2">
+            <div class="mb-4 flex items-center justify-between"><h2 class="display text-2xl">Antrean hari ini</h2><a href="#reservasi" class="eyebrow hover:text-flame">Semua &rarr;</a></div>
+            <ul>@forelse ($hariIni as $r)
+                <li class="flex items-center gap-4 border-t border-ink/10 py-3">
+                    <span class="display w-16 text-xl">{{ substr($r->time_slot, 0, 5) }}</span>
+                    <span class="min-w-0 flex-1"><span class="block truncate font-bold">{{ $r->user->name ?? '-' }}</span><span class="block truncate text-sm text-mute">{{ $r->barber->name ?? '-' }}</span></span>
+                    <span class="rounded-full px-3 py-1 text-xs font-bold {{ $statusInfo[$r->status][1] ?? '' }}">{{ $statusInfo[$r->status][0] ?? $r->status }}</span>
+                </li>
+            @empty<li class="border-t border-ink/10 py-6 text-sm text-mute">Belum ada reservasi hari ini.</li>@endforelse</ul>
+        </article>
+        <div class="flex flex-col gap-4">
+            <article class="rounded-2xl bg-ink p-5 text-snow md:p-6">
+                <h2 class="display text-2xl">Reservasi 7 hari</h2>
+                <div class="mt-6 flex h-36 items-end gap-2" role="img" aria-label="Grafik reservasi tujuh hari terakhir">
+                    @foreach ($minggu as $d)@php $n = $hitung[$d->toDateString()] ?? 0; @endphp
+                        <div class="flex h-full flex-1 flex-col items-center justify-end gap-2"><span class="text-xs">{{ $n }}</span><div class="w-full rounded-md {{ $loop->last ? 'bg-flame' : 'bg-snow/20' }}" style="height: {{ max(4, $n / $maks * 100) }}%"></div><span class="text-xs text-snow/50">{{ $d->locale('id')->translatedFormat('D') }}</span></div>
+                    @endforeach
+                </div>
+            </article>
+            <article class="rounded-2xl bg-snow p-5 md:p-6">
+                <div class="flex items-center gap-2 text-flame"><i data-lucide="triangle-alert" class="h-4 w-4"></i><h2 class="eyebrow">Stok menipis</h2></div>
+                @forelse ($stokTipis as $p)<div class="mt-3 flex items-center justify-between"><span class="font-bold">{{ $p->name }}</span><span class="text-sm font-bold text-flame">{{ $p->stock }} tersisa</span></div>
+                @empty<p class="mt-3 text-sm text-mute">Semua stok aman.</p>@endforelse
+                <a href="#produk" class="mt-4 inline-block text-sm font-bold hover:text-flame">Kelola produk &rarr;</a>
+            </article>
         </div>
-    </header>
+    </div>
+</section>
 
-    <main class="flex-1 w-full max-w-[992px] mx-auto px-4 py-8">
-    @include('admin.barber')
-
-    <section id="tab-jadwal" class="panel hidden">
-        @include('admin.schedule')
-    </section>
-
-    <section id="tab-reservasi" class="panel hidden">
-        @include('admin.reservation')
-    </section>
-
-    <section id="tab-katalog" class="panel hidden">
-        @include('admin.order')
-    </section>
-
-    <section id="tab-produk" class="panel hidden">
-        @include('admin.product')
-    </section>
-    <section id="tab-akun" class="panel hidden">
-        @include('admin.akun')
-    </section>
-</main>
-
-    <footer class="bg-white border-t border-gray-200 py-4 text-center text-xs text-gray-600">BARBERSHOP</footer>
-
-    <script>
-        function openTab(name) {
-            document.querySelectorAll('.tab').forEach(t => ['bg-white', 'text-black', 'shadow-sm'].forEach(c => t.classList.toggle(c, t.dataset.tab === name)));
-            document.querySelectorAll('.panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + name));
-        }
-
-        document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
-            openTab(tab.dataset.tab);
-            history.replaceState(null, '', '#' + tab.dataset.tab);
-        }));
-
-        const awal = location.hash.slice(1) || @json($errors->getBag('jadwal')->any() ? 'jadwal' : ($errors->getBag('produk')->any() ? 'produk' : null));
-        if (awal && document.getElementById('tab-' + awal)) openTab(awal);
-    </script>
-</body>
-</html>
+@foreach (['layanan' => 'service', 'barber' => 'barber', 'jadwal' => 'schedule', 'reservasi' => 'reservation', 'produk' => 'product'] as $tab => $file)
+    <section id="tab-{{ $tab }}" class="panel rise hidden">@include('admin.' . $file)</section>
+@endforeach
+@endsection
