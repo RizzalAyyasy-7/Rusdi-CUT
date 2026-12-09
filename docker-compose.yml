@@ -5,6 +5,7 @@ services:
         volumes:
             - ./:/var/www/html
             - vendor_data:/var/www/html/vendor
+            - build_data:/var/www/html/public/build
         depends_on:
             - db
 
@@ -34,3 +35,4 @@ services:
 volumes:
     db_data:
     vendor_data:
+    build_data:
