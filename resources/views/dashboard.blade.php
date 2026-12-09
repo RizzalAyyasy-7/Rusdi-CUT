@@ -4,7 +4,7 @@
 @section('page')
 <section id="tab-about" class="panel rise">
     <p class="eyebrow text-flame">Halo, {{ auth()->user()->username }}</p>
-    <h1 class="display mt-2 text-balance text-5xl md:text-7xl">Tentang<br><span class="text-flame">&rarr;</span> Rusdi Cut.</h1>
+    <h1 class="display mt-2 text-balance text-5xl md:text-7xl">Tentang<br><span class="text-flame">Rusdi Cut</span>.</h1>
 
     <hr style="margin-top: 3rem; border: 0; border-top: 1px solid #c4c3bf">
 
