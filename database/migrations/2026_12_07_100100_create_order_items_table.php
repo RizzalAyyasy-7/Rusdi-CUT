@@ -11,7 +11,6 @@ return new class extends Migration
         Schema::create('order_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('order_id')->constrained('orders')->cascadeOnDelete();
-            // produk yang dihapus admin tidak boleh menghapus riwayat pesanan, jadi nama & harga disalin
             $table->foreignId('product_id')->nullable()->constrained('products')->nullOnDelete();
             $table->string('product_name');
             $table->unsignedInteger('quantity');
