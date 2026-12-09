@@ -11,7 +11,7 @@
         <a href="#lokasi" class="hover:text-flame">Lokasi</a>
     </nav>
     @auth
-        <x-pill :href="auth()->user()->role_id === 1 ? url('/admin/dashboard') : url('/dashboard')">Dashboard</x-pill>
+        <x-pill :href="auth()->user()->role_id === 1 ? url('/login') : url('/login')">Login</x-pill>
     @else
         <x-pill :href="route('login')">Masuk</x-pill>
     @endauth
