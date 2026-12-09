@@ -162,6 +162,11 @@ class ReservasiPelangganController extends Controller
             'status'  => $reservasi->status,
             'biaya'   => $this->biaya(),
             'pilihan' => null,
+            'produk'  => $reservasi->products->map(fn ($p) => [
+                'nama'     => $p->name,
+                'qty'      => (int) $p->pivot->quantity,
+                'subtotal' => (float) $p->pivot->unit_price * (int) $p->pivot->quantity,
+            ]),
         ]);
     }
 

@@ -25,7 +25,7 @@ class OrderController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return $this->ke(error: 'Keranjang kosong atau jumlah tidak valid.');
+            return $this->ke('katalog', error: 'Keranjang kosong atau jumlah tidak valid.');
         }
 
         // items[ID_PRODUK] = jumlah
@@ -78,10 +78,10 @@ class OrderController extends Controller
         });
 
         if (! $hasil['order']) {
-            return $this->ke(error: $hasil['error']);
+            return $this->ke('katalog', error: $hasil['error']);
         }
 
-        return $this->ke(pesan: 'Pesanan berhasil dibuat. Silakan bayar di kasir.');
+        return $this->ke('riwayat', pesan: 'Pesanan berhasil dibuat. Silakan bayar di kasir.');
     }
 
     public function batal(Order $order)
@@ -108,22 +108,22 @@ class OrderController extends Controller
         });
 
         if (! $dibatalkan) {
-            return $this->ke(error: 'Hanya pesanan yang masih menunggu yang bisa dibatalkan.');
+            return $this->ke('riwayat', error: 'Hanya pesanan yang masih menunggu yang bisa dibatalkan.');
         }
 
-        return $this->ke(pesan: 'Pesanan berhasil dibatalkan.');
+        return $this->ke('riwayat', pesan: 'Pesanan berhasil dibatalkan.');
     }
 
-    private function ke(?string $pesan = null, ?string $error = null)
+    private function ke(string $tab, ?string $pesan = null, ?string $error = null)
     {
-        $redirect = redirect()->to(route('dashboard') . '#katalog');
+        $redirect = redirect()->to(route('dashboard') . '#' . $tab);
 
         if ($pesan) {
             $redirect->with('status', $pesan);
         }
 
         if ($error) {
-            $redirect->with('error_katalog', $error);
+            $redirect->with('error_pelanggan', $error);
         }
 
         return $redirect;

@@ -27,10 +27,13 @@ Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admi
 
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/dashboard', [BarberController::class, 'index'])->name('admin.dashboard');
-
     Route::post('/admin/barbers', [BarberController::class, 'store'])->name('admin.barbers.store');
     Route::put('/admin/barbers/{barber}', [BarberController::class, 'update'])->name('admin.barbers.update');
     Route::delete('/admin/barbers/{barber}', [BarberController::class, 'destroy'])->name('admin.barbers.destroy');
+    Route::get('/admin/services', [\App\Http\Controllers\ServiceController::class, 'index'])->name('admin.services.index');
+    Route::post('/admin/services', [\App\Http\Controllers\ServiceController::class, 'store'])->name('admin.services.store');
+    Route::put('/admin/services/{service}', [\App\Http\Controllers\ServiceController::class, 'update'])->name('admin.services.update');
+    Route::delete('/admin/services/{service}', [\App\Http\Controllers\ServiceController::class, 'destroy'])->name('admin.services.destroy');
     });
 
 Route::middleware(['auth', 'admin'])->group(function () {
@@ -47,20 +50,35 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::delete('/admin/products/{product}', [\App\Http\Controllers\ProductController::class, 'destroy'])->name('admin.products.destroy');
 });
 
-Route::get('/admin/reservasi', [ReservasiLogController::class, 'index'])->name('admin.reservations.index');
-Route::match(['put', 'patch'], '/admin/reservasi/{reservasi}', [ReservasiLogController::class, 'update'])->name('admin.reservations.update');
-
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/admin/admins', [\App\Http\Controllers\AdminAccountController::class, 'store'])->name('admin.admins.store');
     Route::put('/admin/admins/{user}', [\App\Http\Controllers\AdminAccountController::class, 'update'])->name('admin.admins.update');
     Route::delete('/admin/admins/{user}', [\App\Http\Controllers\AdminAccountController::class, 'destroy'])->name('admin.admins.destroy');
 });
 
-Route::get('/dashboard', [ReservasiPelangganController::class, 'index'])->name('dashboard');
-Route::get('/reservasi/slots', [ReservasiPelangganController::class, 'slots'])->name('reservasi.slots');
-Route::post('/reservasi', [ReservasiPelangganController::class, 'store'])->name('reservasi.store');
-Route::get('/reservasi/{reservasi}', [ReservasiPelangganController::class, 'show'])->name('reservasi.show');
-Route::match(['post', 'patch', 'put'], '/reservasi/{reservasi}/batal', [ReservasiPelangganController::class, 'batal'])->name('reservasi.batal');
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/admin/reservasi', [ReservasiLogController::class, 'index'])->name('admin.reservations.index');
+    Route::match(['put', 'patch'], '/admin/reservasi/{reservasi}', [ReservasiLogController::class, 'update'])->name('admin.reservations.update');
+});
+
+Route::middleware('auth')->group(function () {
+
+    Route::get('/dashboard', [ReservasiPelangganController::class, 'index'])
+        ->name('dashboard');
+
+    Route::get('/reservasi/slots', [ReservasiPelangganController::class, 'slots'])
+        ->name('reservasi.slots');
+
+    Route::post('/reservasi', [ReservasiPelangganController::class, 'store'])
+        ->name('reservasi.store');
+
+    Route::get('/reservasi/{reservasi}', [ReservasiPelangganController::class, 'show'])
+        ->name('reservasi.show');
+
+    Route::match(['post', 'patch', 'put'], '/reservasi/{reservasi}/batal', [ReservasiPelangganController::class, 'batal'])
+        ->name('reservasi.batal');
+
+});
 
 Route::middleware('auth')->group(function () {
     Route::post('/katalog/checkout', [\App\Http\Controllers\OrderController::class, 'store'])->name('katalog.checkout');
