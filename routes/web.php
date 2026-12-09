@@ -29,6 +29,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/dashboard', [BarberController::class, 'index'])->name('admin.dashboard');
     Route::post('/admin/barbers', [BarberController::class, 'store'])->name('admin.barbers.store');
     Route::put('/admin/barbers/{barber}', [BarberController::class, 'update'])->name('admin.barbers.update');
+    Route::patch('/admin/barbers/{barber}/toggle-shift', [BarberController::class, 'toggleShift'])->name('admin.barbers.toggle-shift');
     Route::delete('/admin/barbers/{barber}', [BarberController::class, 'destroy'])->name('admin.barbers.destroy');
     Route::get('/admin/services', [\App\Http\Controllers\ServiceController::class, 'index'])->name('admin.services.index');
     Route::post('/admin/services', [\App\Http\Controllers\ServiceController::class, 'store'])->name('admin.services.store');
@@ -48,6 +49,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/admin/products', [\App\Http\Controllers\ProductController::class, 'store'])->name('admin.products.store');
     Route::put('/admin/products/{product}', [\App\Http\Controllers\ProductController::class, 'update'])->name('admin.products.update');
     Route::delete('/admin/products/{product}', [\App\Http\Controllers\ProductController::class, 'destroy'])->name('admin.products.destroy');
+    Route::post('/admin/categories', [\App\Http\Controllers\CategoryController::class, 'store'])->name('admin.categories.store');
 });
 
 Route::middleware(['auth', 'admin'])->group(function () {

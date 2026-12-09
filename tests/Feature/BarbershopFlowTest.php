@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Barber;
 use App\Models\BarberSchedule;
+use App\Models\Categorie;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Reservasi;
@@ -11,6 +12,7 @@ use App\Models\Role;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
@@ -211,5 +213,125 @@ class BarbershopFlowTest extends TestCase
 
         $this->assertSame('cancelled', $order->fresh()->status);
         $this->assertSame(4, $product->fresh()->stock);
+    }
+
+    public function test_admin_can_upload_barber_photo_and_product_category_and_image(): void
+    {
+        $barberPhoto = UploadedFile::fake()->image('capster.png', 200, 200);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.barbers.store'), [
+                'name' => 'Joko Barber',
+                'specialization' => 'Classic Cut',
+                'phone' => '081234567899',
+                'email' => 'joko@rusdi.test',
+                'photo' => $barberPhoto,
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('admin.dashboard'));
+
+        $barber = Barber::where('email', 'joko@rusdi.test')->firstOrFail();
+        $this->assertNotNull($barber->photo);
+        $this->assertFileExists(public_path($barber->photo));
+
+        $catRes = $this->actingAs($this->admin)
+            ->postJson(route('admin.categories.store'), ['name' => 'Pomade Test'])
+            ->assertCreated()
+            ->assertJsonPath('category.name', 'Pomade Test');
+
+        $catId = $catRes->json('category.id');
+
+        $prodImg = UploadedFile::fake()->image('pomade.png', 200, 200);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.products.store'), [
+                'name' => 'Clay Pro',
+                'categorie_id' => $catId,
+                'description' => 'Matte hold',
+                'price' => 110000,
+                'stock' => 10,
+                'is_active' => '1',
+                'image' => $prodImg,
+            ])
+            ->assertRedirect(route('admin.dashboard') . '#produk');
+
+        $product = Product::where('name', 'Clay Pro')->firstOrFail();
+        $this->assertSame($catId, $product->categorie_id);
+        $this->assertNotNull($product->image);
+        $this->assertFileExists(public_path($product->image));
+
+        // Cleanup uploaded fake files after verification
+        $barberPhotoPath = public_path($barber->photo);
+        $prodImgPath = public_path($product->image);
+        $this->actingAs($this->admin)->delete(route('admin.barbers.destroy', $barber));
+        $this->actingAs($this->admin)->delete(route('admin.products.destroy', $product));
+        $this->assertFileDoesNotExist($barberPhotoPath);
+        $this->assertFileDoesNotExist($prodImgPath);
+    }
+
+    public function test_toggle_shift_hides_off_shift_barber_and_reservation_removes_calendar_input(): void
+    {
+        $today = Carbon::now('Asia/Jakarta')->toDateString();
+
+        $barberOn = Barber::create([
+            'name' => 'Capster OnShift',
+            'specialization' => 'Fade',
+            'phone' => '081234560001',
+            'email' => 'onshift@rusdi.test',
+            'status' => 'active',
+        ]);
+
+        $barberOff = Barber::create([
+            'name' => 'Capster OffShift',
+            'specialization' => 'Classic',
+            'phone' => '081234560002',
+            'email' => 'offshift@rusdi.test',
+            'status' => 'active',
+        ]);
+
+        BarberSchedule::create([
+            'barber_id' => $barberOn->id,
+            'schedule_date' => $today,
+            'start_time' => '09:00',
+            'end_time' => '21:00',
+            'slot_quota' => 12,
+            'is_active' => true,
+        ]);
+
+        BarberSchedule::create([
+            'barber_id' => $barberOff->id,
+            'schedule_date' => $today,
+            'start_time' => '09:00',
+            'end_time' => '21:00',
+            'slot_quota' => 12,
+            'is_active' => true,
+        ]);
+
+        // Toggle Capster OffShift -> OFF for today
+        $this->actingAs($this->admin)
+            ->patch(route('admin.barbers.toggle-shift', $barberOff))
+            ->assertRedirect(route('admin.dashboard') . '#barber');
+
+        $this->assertFalse(
+            BarberSchedule::where('barber_id', $barberOff->id)
+                ->whereDate('schedule_date', $today)
+                ->value('is_active')
+        );
+
+        $response = $this->actingAs($this->customer)->get(route('dashboard'));
+        $response->assertOk();
+        $response->assertSee('Capster OnShift');
+        $response->assertDontSee('Capster OffShift');
+        $response->assertDontSee('Atau pilih tanggal lain');
+        $response->assertSee('<input type="hidden" name="reservation_date" id="r-tanggal">', false);
+
+        // Toggle back ON -> appears again
+        $this->actingAs($this->admin)
+            ->patch(route('admin.barbers.toggle-shift', $barberOff));
+
+        $this->actingAs($this->customer)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Capster OffShift');
     }
 }

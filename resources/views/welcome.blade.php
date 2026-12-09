@@ -63,7 +63,7 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             @forelse ($barbers as $b)
                 <article class="group relative aspect-[3/4] overflow-hidden rounded-2xl bg-ink {{ $loop->index % 3 === 1 ? 'sm:translate-y-8' : '' }}">
-                    <img src="{{ asset('img/barber-' . ((($b->id - 1) % 3) + 1) . '.png') }}" alt="Barber {{ $b->name }}" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <img src="{{ $b->photoUrl() }}" alt="Barber {{ $b->name }}" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
                     <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent p-5 text-snow">
                         <span class="inline-block rounded-full bg-flame px-3 py-1 text-xs font-bold uppercase tracking-wide">{{ $b->specialization }}</span>
                         <h3 class="display mt-3 text-3xl">{{ $b->name }}</h3>
@@ -103,7 +103,7 @@
             @forelse ($products as $p)
                 <article class="group flex flex-col overflow-hidden rounded-2xl bg-snow">
                     <div class="relative aspect-square overflow-hidden bg-paper">
-                        <img src="{{ asset('img/prod-' . ((($p->id - 1) % 4) + 1) . '.png') }}" alt="{{ $p->name }}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        <img src="{{ $p->imageUrl() }}" alt="{{ $p->name }}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
                         @if ($p->stock <= 0)<span class="absolute left-3 top-3 rounded-full bg-ink px-3 py-1 text-xs font-bold uppercase text-snow">Habis</span>@endif
                     </div>
                     <div class="flex flex-1 flex-col gap-1 p-4">

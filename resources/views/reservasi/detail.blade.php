@@ -54,7 +54,7 @@
             @endif
 
             <div class="flex items-center gap-3">
-                <img src="{{ asset('img/barber-' . ((($barber->id - 1) % 3) + 1) . '.png') }}" alt="{{ $barber->name }}" class="h-12 w-12 rounded-full bg-ink/10 object-cover object-top">
+                <img src="{{ $barber->photoUrl() }}" alt="{{ $barber->name }}" class="h-12 w-12 rounded-full bg-ink/10 object-cover object-top">
                 <div>
                     <dt class="eyebrow text-mute">Barber</dt>
                     <dd class="text-lg font-bold">{{ $barber->name }}</dd>

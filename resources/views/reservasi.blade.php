@@ -17,6 +17,7 @@
     @csrf
     <input type="hidden" name="service_id" id="r-service">
     <input type="hidden" name="barber_id" id="r-barber">
+    <input type="hidden" name="reservation_date" id="r-tanggal">
     <input type="hidden" name="time_slot" id="r-jam">
 
     <div class="min-w-0 md:col-span-2">
@@ -78,11 +79,11 @@
                             data-id="{{ $b->id }}"
                             data-nama="{{ $b->name }}"
                             data-spesialisasi="{{ $b->specialization }}"
-                            data-foto="{{ asset('img/barber-' . ((($b->id - 1) % 3) + 1) . '.png') }}"
+                            data-foto="{{ $b->photoUrl() }}"
                             aria-pressed="false"
                             class="pilih-barber group overflow-hidden rounded-2xl border-2 border-transparent bg-snow text-left transition-colors hover:border-ink/20">
                         <div class="aspect-[4/5] overflow-hidden bg-ink">
-                            <img src="{{ asset('img/barber-' . ((($b->id - 1) % 3) + 1) . '.png') }}" alt="Barber {{ $b->name }}"
+                            <img src="{{ $b->photoUrl() }}" alt="Barber {{ $b->name }}"
                                  class="barber-foto h-full w-full object-cover object-top grayscale transition group-hover:grayscale-0">
                         </div>
                         <div class="p-4">
@@ -91,7 +92,7 @@
                         </div>
                     </button>
                 @empty
-                    <p class="text-sm text-mute">Belum ada barber yang tersedia.</p>
+                    <p class="text-sm text-mute sm:col-span-3">Belum ada barber yang sedang on shift hari ini.</p>
                 @endforelse
             </div>
         </div>
@@ -100,10 +101,6 @@
         <div data-step-panel="3" class="hidden rise">
             <p id="r-tgl-info" class="eyebrow mb-3 text-mute">Pilih tanggal</p>
             <div id="r-tgl-chip" class="no-scrollbar flex gap-2 overflow-x-auto pb-2"></div>
-
-            <label class="mt-4 block max-w-xs text-xs font-bold uppercase tracking-wider text-mute">Atau pilih tanggal lain
-                <input type="date" name="reservation_date" id="r-tanggal" min="{{ $hariIni }}" required class="field mt-2 text-ink">
-            </label>
 
             <div class="mt-8 flex items-center justify-between">
                 <h3 class="eyebrow">Pilih jam</h3>
@@ -136,7 +133,7 @@
                     @foreach ($products as $p)
                         <div class="produk-card flex items-center gap-4 rounded-2xl border-2 border-transparent bg-snow p-3 transition-colors {{ $p->stock > 0 ? '' : 'opacity-60' }}"
                              data-id="{{ $p->id }}" data-nama="{{ $p->name }}" data-harga="{{ $p->price }}" data-stok="{{ $p->stock }}">
-                            <img src="{{ asset('img/prod-' . ((($p->id - 1) % 4) + 1) . '.png') }}" alt="{{ $p->name }}" class="h-16 w-16 rounded-xl bg-paper object-cover">
+                            <img src="{{ $p->imageUrl() }}" alt="{{ $p->name }}" class="h-16 w-16 rounded-xl bg-paper object-cover">
                             <div class="min-w-0 flex-1">
                                 <h3 class="truncate font-black uppercase">{{ $p->name }}</h3>
                                 <p class="text-sm text-mute">Rp {{ number_format($p->price, 0, ',', '.') }} · stok {{ $p->stock > 0 ? $p->stock : 'Habis' }}</p>
@@ -401,8 +398,11 @@
 
     function tampilTanggal(idBarber) {
         const daftar = jadwal[idBarber] || [];
+        if (!daftar.includes($('r-tanggal').value)) {
+            $('r-tanggal').value = '';
+        }
         $('r-tgl-info').textContent = daftar.length ? 'Pilih tanggal' : 'Barber ini belum punya jadwal mendatang.';
-        $('r-tgl-chip').replaceChildren(...daftar.slice(0, 14).map(t => {
+        $('r-tgl-chip').replaceChildren(...daftar.map(t => {
             const b = document.createElement('button'); b.type = 'button'; b.dataset.tgl = t;
             b.className = 'shrink-0 w-20 rounded-2xl bg-snow py-3 text-center transition-colors hover:bg-ink/5';
             b.innerHTML = `<span data-w class="block eyebrow text-mute">${hariChip(t)}</span><span class="block display mt-1 text-3xl">${tglAngka(t)}</span><span class="mt-1 block text-xs">${blnChip(t)}</span>`;
@@ -445,8 +445,6 @@
         $('r-sum-foto').src = btn.dataset.foto; $('r-sum-foto').classList.remove('hidden'); $('r-sum-placeholder').classList.add('hidden');
         tampilTanggal(btn.dataset.id); muatSlot();
     }));
-
-    $('r-tanggal').addEventListener('change', muatSlot);
 
     function perbaruiProduk() {
         const wadah = $('r-product-inputs');

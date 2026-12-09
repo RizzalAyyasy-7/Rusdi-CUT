@@ -67,7 +67,7 @@
                     <li class="flex flex-wrap items-center gap-3 border-t border-ink/10 py-3 sm:flex-nowrap sm:gap-4">
                         <span class="display w-14 shrink-0 text-xl sm:w-16">{{ substr($r->time_slot, 0, 5) }}</span>
                         @if ($r->barber)
-                            <img src="{{ asset('img/barber-' . ((($r->barber->id - 1) % 3) + 1) . '.png') }}" alt="{{ $r->barber->name }}" class="h-9 w-9 shrink-0 rounded-full bg-ink/10 object-cover object-top">
+                            <img src="{{ $r->barber->photoUrl() }}" alt="{{ $r->barber->name }}" class="h-9 w-9 shrink-0 rounded-full bg-ink/10 object-cover object-top">
                         @endif
                         <span class="min-w-0 flex-1">
                             <span class="block truncate font-bold">{{ $r->user->name ?? '-' }}</span>

@@ -29,7 +29,7 @@
                 @foreach ($products as $p)
                     <div class="k-card overflow-hidden rounded-2xl bg-snow transition-shadow {{ $p->stock > 0 ? '' : 'opacity-60' }}"
                          data-id="{{ $p->id }}" data-nama="{{ $p->name }}" data-harga="{{ $p->price }}" data-stok="{{ $p->stock }}">
-                        <img src="{{ asset('img/prod-' . ((($p->id - 1) % 4) + 1) . '.png') }}" alt="{{ $p->name }}" class="aspect-square w-full object-cover">
+                        <img src="{{ $p->imageUrl() }}" alt="{{ $p->name }}" class="aspect-square w-full object-cover">
                         <div class="p-4">
                             <p class="font-black uppercase leading-tight">{{ $p->name }}</p>
                             @if ($p->description)

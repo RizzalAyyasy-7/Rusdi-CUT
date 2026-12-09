@@ -40,7 +40,12 @@ class ReservasiPelangganController extends Controller
 
         return view('dashboard', [
             'services' => Service::where('is_active', true)->orderBy('id')->get(),
-            'barbers'  => Barber::active()->orderBy('id')->get(),
+            'barbers'  => Barber::active()
+                ->whereHas('schedules', fn ($q) => $q
+                    ->whereDate('schedule_date', $hariIni)
+                    ->where('is_active', true))
+                ->orderBy('id')
+                ->get(),
             'jadwal'   => $jadwal,
             'hariIni'  => $hariIni,
             'products' => Product::where('is_active', true)->orderBy('name')->get(),

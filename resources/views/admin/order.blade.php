@@ -37,7 +37,7 @@
             <option value="{{ $kode }}" @selected(request('ord_status') === $kode)>{{ $info[0] }}</option>
         @endforeach
     </select>
-    <input type="date" name="ord_tanggal" value="{{ request('ord_tanggal') }}" onchange="this.form.submit()" class="field !w-auto !rounded-full">
+    <x-date-picker name="ord_tanggal" :value="request('ord_tanggal', '')" :auto-submit="true" :rounded-full="true" />
     @if (request()->filled('ord_status') || request()->filled('ord_tanggal'))
         <a href="{{ route('admin.dashboard') }}#katalog" class="text-xs font-bold text-mute hover:text-ink">Reset</a>
     @endif

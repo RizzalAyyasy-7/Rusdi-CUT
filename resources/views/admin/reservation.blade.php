@@ -36,7 +36,7 @@
         </label>
         <form method="GET" action="{{ route('admin.dashboard') }}#reservasi" class="flex items-center gap-2">
             @if (request('res_status'))<input type="hidden" name="res_status" value="{{ request('res_status') }}">@endif
-            <input type="date" name="res_tanggal" value="{{ request('res_tanggal') }}" onchange="this.form.submit()" class="field !w-auto !rounded-full">
+            <x-date-picker name="res_tanggal" :value="request('res_tanggal', '')" :auto-submit="true" :rounded-full="true" />
             @if (request()->filled('res_status') || request()->filled('res_tanggal'))
                 <a href="{{ route('admin.dashboard') }}#reservasi" class="text-xs font-bold text-mute hover:text-ink">Reset</a>
             @endif
@@ -78,7 +78,7 @@
                     <td class="px-5 py-4">
                         <span class="flex items-center gap-2">
                             @if ($r->barber)
-                                <img src="{{ asset('img/barber-' . ((($r->barber->id - 1) % 3) + 1) . '.png') }}" alt="" class="h-7 w-7 rounded-full bg-ink/10 object-cover object-top">
+                                <img src="{{ $r->barber->photoUrl() }}" alt="" class="h-7 w-7 rounded-full bg-ink/10 object-cover object-top">
                             @endif
                             {{ $r->barber->name ?? '-' }}
                         </span>

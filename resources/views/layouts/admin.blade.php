@@ -22,7 +22,7 @@
         : (session('pesan_jadwal') || $errors->getBag('jadwal')->any() ? 'jadwal'
         : (session('pesan_reservasi') || session('error_reservasi') ? 'reservasi'
         : (session('pesan_order') || session('error_order') ? 'katalog'
-        : (session('pesan_produk') || session('error_produk') || $errors->getBag('produk')->any() ? 'produk'
+        : (session('pesan_produk') || session('error_produk') || $errors->getBag('produk')->any() || $errors->getBag('kategori')->any() ? 'produk'
         : (session('pesan_akun') || session('error_akun') || $errors->getBag('akun')->any() ? 'akun'
         : ($errors->any() ? 'barber' : null)))))));
 @endphp

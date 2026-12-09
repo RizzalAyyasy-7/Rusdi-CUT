@@ -15,14 +15,29 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
-        Product::create($this->validated($request));
+        $data = $this->validated($request);
+        if ($request->hasFile('image')) {
+            $data['image'] = $this->simpanUpload($request->file('image'), 'products');
+        } else {
+            unset($data['image']);
+        }
+
+        Product::create($data);
 
         return $this->kembali('Produk berhasil ditambahkan.');
     }
 
     public function update(Request $request, Product $product)
     {
-        $product->update($this->validated($request));
+        $data = $this->validated($request);
+        if ($request->hasFile('image')) {
+            $this->hapusUpload($product->image);
+            $data['image'] = $this->simpanUpload($request->file('image'), 'products');
+        } else {
+            unset($data['image']);
+        }
+
+        $product->update($data);
 
         return $this->kembali('Produk berhasil diperbarui.');
     }
@@ -33,6 +48,7 @@ class ProductController extends Controller
             return $this->kembali(null, 'Produk ini sudah terhubung dengan riwayat reservasi dan tidak dapat dihapus. Nonaktifkan saja produk ini.');
         }
 
+        $this->hapusUpload($product->image);
         $product->delete();
 
         return $this->kembali('Produk berhasil dihapus.');
@@ -53,11 +69,18 @@ class ProductController extends Controller
     {
         $data = $request->validateWithBag('produk', [
             'name' => ['required', 'string', 'max:255'],
+            'categorie_id' => ['required', 'integer', 'exists:categories,id'],
             'description' => ['nullable', 'string', 'max:1000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'price' => ['required', 'numeric', 'min:0', 'max:9999999999'],
             'stock' => ['required', 'integer', 'min:0', 'max:1000000'],
         ], [
             'name.required' => 'Nama produk wajib diisi!',
+            'categorie_id.required' => 'Kategori produk wajib dipilih!',
+            'categorie_id.exists' => 'Kategori produk tidak valid!',
+            'image.image' => 'File gambar produk harus berupa gambar!',
+            'image.mimes' => 'Format gambar produk harus JPG, JPEG, PNG, atau WEBP!',
+            'image.max' => 'Ukuran gambar produk maksimal 2 MB!',
             'price.required' => 'Harga wajib diisi!',
             'price.numeric' => 'Harga harus berupa angka!',
             'price.min' => 'Harga tidak boleh negatif!',

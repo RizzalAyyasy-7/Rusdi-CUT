@@ -35,6 +35,7 @@ class barberRequest extends FormRequest
             'phone' => ['required', 'regex:/^(\+62|62|0)8[0-9]{8,13}$/'],
             'email' => ['required', 'email', 'max:255', Rule::unique('barbers', 'email')->ignore($this->route('barber'))],
             'status' => ['sometimes', Rule::in(['active', 'inactive'])],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
@@ -49,6 +50,9 @@ class barberRequest extends FormRequest
             'email.email' => 'Format email tidak valid!',
             'email.unique' => 'Email barber sudah terdaftar!',
             'status.required' => 'Status barber wajib diisi!',
+            'photo.image' => 'File foto harus berupa gambar!',
+            'photo.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP!',
+            'photo.max' => 'Ukuran foto maksimal 2 MB!',
         ];
     }
 }

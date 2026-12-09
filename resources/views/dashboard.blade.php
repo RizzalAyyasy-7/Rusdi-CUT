@@ -48,7 +48,7 @@
                     </div>
                     <div class="flex items-center gap-3">
                         @if ($upcoming->barber)
-                            <img src="{{ asset('img/barber-' . ((($upcoming->barber->id - 1) % 3) + 1) . '.png') }}" alt="{{ $upcoming->barber->name }}" class="h-14 w-14 rounded-full bg-snow/10 object-cover object-top">
+                            <img src="{{ $upcoming->barber->photoUrl() }}" alt="{{ $upcoming->barber->name }}" class="h-14 w-14 rounded-full bg-snow/10 object-cover object-top">
                         @endif
                         <a href="{{ route('reservasi.show', $upcoming) }}" class="eyebrow hover:text-flame">#RSV-{{ str_pad($upcoming->id, 3, '0', STR_PAD_LEFT) }}</a>
                     </div>
@@ -99,7 +99,7 @@
                 @foreach ($products->take(4) as $p)
                     <article class="group flex flex-col overflow-hidden rounded-2xl bg-snow">
                         <div class="relative aspect-square overflow-hidden bg-paper">
-                            <img src="{{ asset('img/prod-' . ((($p->id - 1) % 4) + 1) . '.png') }}" alt="{{ $p->name }}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            <img src="{{ $p->imageUrl() }}" alt="{{ $p->name }}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
                             @if ($p->stock <= 0)
                                 <span class="absolute left-3 top-3 rounded-full bg-ink px-3 py-1 text-xs font-bold uppercase text-snow">Habis</span>
                             @endif

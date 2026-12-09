@@ -32,8 +32,25 @@
         </thead>
         <tbody>
             @forelse ($barbers as $b)
+                @php $onShift = $b->isOnShiftOn($now->toDateString()); @endphp
                 <tr class="border-t border-ink/10">
-                    <td class="p-3 font-bold">{{ $b->name }}</td>
+                    <td class="p-3 font-bold">
+                        <div class="flex items-center justify-between gap-3">
+                            <span>{{ $b->name }}</span>
+                            <form method="POST" action="{{ route('admin.barbers.toggle-shift', $b) }}" class="inline-flex items-center gap-1.5">
+                                @csrf @method('PATCH')
+                                <input type="hidden" name="from" value="jadwal">
+                                <button type="submit"
+                                        role="switch"
+                                        aria-checked="{{ $onShift ? 'true' : 'false' }}"
+                                        title="Toggle shift hari ini untuk {{ $b->name }}"
+                                        class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide transition-colors {{ $onShift ? 'bg-flame text-snow' : 'bg-ink/10 text-mute hover:bg-ink/20' }}">
+                                    <span class="h-2 w-2 rounded-full {{ $onShift ? 'bg-snow' : 'bg-mute' }}"></span>
+                                    {{ $onShift ? 'ON' : 'OFF' }}
+                                </button>
+                            </form>
+                        </div>
+                    </td>
                     @foreach ($hariJ as $d)
                         @php $s = $semua[$b->id . '|' . $d->toDateString()] ?? null; @endphp
                         <td class="p-1.5">
@@ -72,7 +89,7 @@
         @csrf
         <input type="hidden" name="_method" value="PUT" id="j-method" @disabled(! $editJ)><input type="hidden" name="jadwal_id" id="j-id" value="{{ $editJ }}">
         <label class="flex flex-col gap-2"><span class="eyebrow">Barber</span><select class="field" name="barber_id" required>@foreach ($barbers as $b)<option value="{{ $b->id }}" @selected(old('barber_id') == $b->id)>{{ $b->name }}</option>@endforeach</select></label>
-        <label class="flex flex-col gap-2"><span class="eyebrow">Tanggal kerja</span><input class="field" type="date" name="schedule_date" value="{{ old('schedule_date') }}" required></label>
+        <div class="flex flex-col gap-2"><span class="eyebrow">Tanggal kerja</span><x-date-picker name="schedule_date" :value="old('schedule_date', '')" :required="true" /></div>
         <div class="grid grid-cols-2 gap-4">
             <label class="flex flex-col gap-2"><span class="eyebrow">Jam mulai</span><input class="field" type="time" name="start_time" value="{{ old('start_time', '09:00') }}" required></label>
             <label class="flex flex-col gap-2"><span class="eyebrow">Jam selesai</span><input class="field" type="time" name="end_time" value="{{ old('end_time', '17:00') }}" required></label>
@@ -99,7 +116,8 @@
         const e = !!(d && d.url);
         f.action = e ? d.url : @json(route('admin.schedules.store')); $('j-method').disabled = !e; $('j-id').value = e ? d.id : ''; h.action = e ? d.hapus : ''; $('j-hapus').classList.toggle('hidden', !e);
         $('j-judul').innerHTML = (e ? 'Edit' : 'Tambah') + ' <span class="text-flame">jadwal.</span>';
-        if (d) { el.barber_id.value = d.barber; el.schedule_date.value = d.date; el.start_time.value = d.start || '09:00'; el.end_time.value = d.end || '17:00'; el.is_active.checked = e ? d.active === '1' : true; }
+        if (d) { el.barber_id.value = d.barber; el.schedule_date.value = d.date; el.schedule_date.dispatchEvent(new Event('sync-date', { bubbles: true })); el.start_time.value = d.start || '09:00'; el.end_time.value = d.end || '17:00'; el.is_active.checked = e ? d.active === '1' : true; }
+        else { el.schedule_date.value = ''; el.schedule_date.dispatchEvent(new Event('sync-date', { bubbles: true })); }
         slot(); m.showModal();
     }
     $('btn-tambah-jadwal').addEventListener('click', () => buka(null));
