@@ -6,5 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class Service extends Model
 {
-    //
+    protected $fillable = ['name', 'description', 'price', 'duration_minutes', 'is_active'];
+    protected $casts = ['is_active' => 'boolean'];
 }

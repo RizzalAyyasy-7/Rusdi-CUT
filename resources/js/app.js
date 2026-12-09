@@ -1,6 +1,14 @@
-import { createIcons, ArrowRight, ArrowLeft, ArrowUpRight, Eye, EyeOff, MapPin, Clock, Phone } from 'lucide';
+import {
+    createIcons, ArrowRight, ArrowLeft, ArrowUpRight, Eye, EyeOff, MapPin, Clock, Phone,
+    LayoutGrid, Sparkles, Scissors, CalendarDays, ClipboardList, Package, LogOut, Plus,
+    CalendarCheck, Wallet, TriangleAlert, Pencil, Trash2, X,
+} from 'lucide';
 
-const icons = { ArrowRight, ArrowLeft, ArrowUpRight, Eye, EyeOff, MapPin, Clock, Phone };
+const icons = {
+    ArrowRight, ArrowLeft, ArrowUpRight, Eye, EyeOff, MapPin, Clock, Phone,
+    LayoutGrid, Sparkles, Scissors, CalendarDays, ClipboardList, Package, LogOut, Plus,
+    CalendarCheck, Wallet, TriangleAlert, Pencil, Trash2, X,
+};
 const draw = () => createIcons({ icons });
 
 document.addEventListener('DOMContentLoaded', draw);
