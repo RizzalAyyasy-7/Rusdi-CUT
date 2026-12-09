@@ -11,6 +11,7 @@ class Reservasi extends Model
     protected $fillable = [
         'user_id',
         'barber_id',
+        'service_id',
         'reservation_date',
         'time_slot',
         'status',
@@ -25,6 +26,11 @@ class Reservasi extends Model
     public function barber()
     {
         return $this->belongsTo(Barber::class);
+    }
+
+    public function service()
+    {
+        return $this->belongsTo(Service::class);
     }
 
     public function products()

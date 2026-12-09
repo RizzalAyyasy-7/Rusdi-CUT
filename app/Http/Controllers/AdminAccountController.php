@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Order;
 use App\Models\Reservasi;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -53,8 +54,8 @@ class AdminAccountController extends Controller
             return $this->kembali(null, 'Anda tidak dapat menghapus akun Anda sendiri.');
         }
 
-        if (Reservasi::where('user_id', $user->id)->exists()) {
-            return $this->kembali(null, 'Akun ini memiliki data reservasi dan tidak bisa dihapus.');
+        if (Reservasi::where('user_id', $user->id)->exists() || Order::where('user_id', $user->id)->exists()) {
+            return $this->kembali(null, 'Akun ini memiliki data reservasi atau pesanan dan tidak bisa dihapus.');
         }
 
         $user->delete();

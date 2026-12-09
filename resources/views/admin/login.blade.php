@@ -16,7 +16,7 @@
 
             <div class="mt-8 flex flex-col gap-4">
                 <label class="flex flex-col gap-2"><span class="eyebrow text-snow/70">Username / ID admin</span>
-                    <input class="field" type="text" name="username" value="{{ old('username') }}" required autofocus autocomplete="username">
+                    <input class="field text-ink" type="text" name="username" value="{{ old('username') }}" required autofocus autocomplete="username">
                 </label>
                 <label class="flex flex-col gap-2"><span class="eyebrow text-snow/70">Password</span>
                     <span class="relative">

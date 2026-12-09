@@ -6,43 +6,66 @@
 @endphp
 
 <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-    <div><p class="eyebrow text-mute">Menu &amp; harga</p><h1 class="display mt-2 text-4xl md:text-5xl">Kelola <span class="text-flame">layanan.</span></h1></div>
+    <div>
+        <p class="eyebrow text-mute">Menu &amp; harga</p>
+        <h1 class="display mt-2 text-4xl md:text-5xl">Kelola <span class="text-flame">layanan.</span></h1>
+    </div>
     <x-pill type="button" variant="flame" icon="plus" id="btn-tambah-layanan">Tambah layanan</x-pill>
 </div>
 
 @if (session('pesan_layanan'))
-    <div class="mt-6 rounded-2xl bg-green-100 px-4 py-3 text-sm font-semibold text-green-800">{{ session('pesan_layanan') }}</div>
+    <div class="{{ $ok }}">{{ session('pesan_layanan') }}</div>
 @endif
+
 <p class="mt-6 text-sm text-mute"><strong class="text-ink">{{ $aktif }}</strong> dari {{ $services->count() }} layanan aktif</p>
 
-<div class="mt-3 overflow-x-auto rounded-3xl bg-snow">
-    <table class="w-full whitespace-nowrap text-left text-sm">
-        <thead class="border-b border-ink/10 text-xs uppercase tracking-wider text-mute">
-            <tr>@foreach (['No', 'Layanan', 'Durasi', 'Harga', 'Status', 'Aksi'] as $h)<th class="px-5 py-4 font-semibold">{{ $h }}</th>@endforeach</tr>
-        </thead>
-        <tbody class="divide-y divide-ink/10">
-            @forelse ($services as $s)
-                <tr>
-                    <td class="px-5 py-4 text-mute">{{ $loop->iteration }}</td>
-                    <td class="px-5 py-4"><span class="font-bold">{{ $s->name }}</span>@if ($s->description)<p class="mt-0.5 text-xs text-mute">{{ \Illuminate\Support\Str::limit($s->description, 60) }}</p>@endif</td>
-                    <td class="px-5 py-4">{{ $s->duration_minutes }} menit</td>
-                    <td class="px-5 py-4 font-bold">Rp {{ number_format($s->price, 0, ',', '.') }}</td>
-                    <td class="px-5 py-4"><span class="rounded-full px-3 py-1 text-xs font-bold {{ $s->is_active ? 'bg-green-100 text-green-800' : 'bg-ink/10 text-mute' }}">{{ $s->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
-                    <td class="px-5 py-4">
-                        <button type="button" class="btn-edit-layanan rounded-full border border-ink/20 px-3 py-1.5 text-xs font-bold hover:border-ink"
-                            data-url="{{ route('admin.services.update', $s) }}" data-id="{{ $s->id }}" data-name="{{ $s->name }}" data-description="{{ $s->description }}"
-                            data-price="{{ (int) $s->price }}" data-duration="{{ $s->duration_minutes }}" data-active="{{ $s->is_active ? 1 : 0 }}">Edit</button>
-                        <form method="POST" action="{{ route('admin.services.destroy', $s) }}" class="inline" onsubmit="return confirm('Yakin hapus layanan ini?')">@csrf @method('DELETE')
-                            <button type="submit" class="rounded-full border border-red-200 px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50">Hapus</button>
-                        </form>
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="6" class="px-5 py-12 text-center text-mute">Belum ada layanan.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
-</div>
+<ul class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    @forelse ($services as $s)
+        <li class="flex flex-col gap-5 rounded-2xl p-6 {{ $s->is_active ? 'bg-snow' : 'bg-snow/50' }}">
+            <div class="flex items-start justify-between gap-3">
+                <span class="rounded-full bg-paper px-3 py-1 text-xs font-bold uppercase">ID S{{ $s->id }}</span>
+                <span class="rounded-full px-3 py-1 text-xs font-bold uppercase {{ $s->is_active ? 'bg-flame text-snow' : 'bg-ink/10 text-mute' }}">
+                    {{ $s->is_active ? 'Aktif' : 'Nonaktif' }}
+                </span>
+            </div>
+
+            <div class="{{ $s->is_active ? '' : 'opacity-50' }}">
+                <h3 class="display text-balance text-3xl">{{ $s->name }}</h3>
+                @if ($s->description)
+                    <p class="mt-2 text-sm leading-relaxed text-mute">{{ $s->description }}</p>
+                @endif
+            </div>
+
+            <dl class="grid grid-cols-2 gap-3 border-t border-ink/10 pt-4 {{ $s->is_active ? '' : 'opacity-50' }}">
+                <div>
+                    <dt class="eyebrow text-mute">Harga</dt>
+                    <dd class="display mt-1 text-2xl">Rp {{ number_format($s->price, 0, ',', '.') }}</dd>
+                </div>
+                <div>
+                    <dt class="eyebrow text-mute">Durasi</dt>
+                    <dd class="display mt-1 text-2xl">{{ $s->duration_minutes }} mnt</dd>
+                </div>
+            </dl>
+
+            <div class="mt-auto flex gap-2">
+                <button type="button" class="btn-edit-layanan inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-ink px-4 py-2.5 text-xs font-bold uppercase text-snow transition-colors hover:bg-flame"
+                        data-url="{{ route('admin.services.update', $s) }}" data-id="{{ $s->id }}" data-name="{{ $s->name }}"
+                        data-description="{{ $s->description }}" data-price="{{ (int) $s->price }}"
+                        data-duration="{{ $s->duration_minutes }}" data-active="{{ $s->is_active ? 1 : 0 }}">
+                    <i data-lucide="pencil" class="h-3.5 w-3.5"></i>Edit
+                </button>
+                <form method="POST" action="{{ route('admin.services.destroy', $s) }}" onsubmit="return confirm('Yakin hapus layanan ini?')">
+                    @csrf @method('DELETE')
+                    <button type="submit" class="grid h-10 w-10 place-items-center rounded-full border border-ink/20 transition-colors hover:border-flame hover:text-flame" aria-label="Hapus {{ $s->name }}">
+                        <i data-lucide="trash-2" class="h-4 w-4"></i>
+                    </button>
+                </form>
+            </div>
+        </li>
+    @empty
+        <li class="rounded-2xl bg-snow p-10 text-center text-mute md:col-span-2 xl:col-span-3">Belum ada layanan.</li>
+    @endforelse
+</ul>
 
 <dialog id="modal-layanan" class="m-auto w-full max-w-lg rounded-3xl bg-paper p-6 shadow-2xl backdrop:bg-ink/60">
     <h2 id="s-judul" class="display text-3xl">Tambah <span class="text-flame">layanan.</span></h2>

@@ -1,6 +1,18 @@
 @extends('layouts.app')
 @section('title', 'Rusdi Cut Barbershop')
 
+@php
+    $tujuanDash = auth()->check()
+        ? (auth()->user()->role_id === 1 ? route('admin.dashboard') : route('dashboard'))
+        : route('login');
+    $tujuanReservasi = auth()->check()
+        ? (auth()->user()->role_id === 1 ? route('admin.dashboard') : route('dashboard') . '#reservasi')
+        : route('login');
+    $tujuanKatalog = auth()->check()
+        ? (auth()->user()->role_id === 1 ? route('admin.dashboard') : route('dashboard') . '#katalog')
+        : '#produk';
+@endphp
+
 @section('content')
 <header class="mx-auto flex max-w-7xl items-center justify-between px-4 py-5 md:px-8">
     <x-logo />
@@ -11,19 +23,19 @@
         <a href="#lokasi" class="hover:text-flame">Lokasi</a>
     </nav>
     @auth
-        <x-pill :href="auth()->user()->role_id === 1 ? url('/login') : url('/login')">Login</x-pill>
+        <x-pill :href="$tujuanDash">Dashboard</x-pill>
     @else
         <x-pill :href="route('login')">Masuk</x-pill>
     @endauth
 </header>
 
-<main>
+<main class="overflow-x-clip">
     <section class="rise mx-auto max-w-7xl px-4 md:px-8">
         <div class="flex items-end justify-between gap-4 pb-6 pt-4">
             <p class="eyebrow max-w-56">Barbershop &amp; Grooming Studio</p>
             <p class="eyebrow hidden text-right sm:block">Setiap hari<br>09.00 — 21.00 WIB</p>
         </div>
-        <div class="relative">
+        <div class="relative overflow-hidden">
             <div class="relative aspect-[4/5] overflow-hidden rounded-3xl bg-[#d9d8d6] sm:aspect-[16/8]">
                 <img src="{{ asset('img/hero.png') }}" alt="Pelanggan Rusdi Cut" class="absolute inset-0 h-full w-full object-cover object-top">
                 <div class="absolute right-4 top-4 hidden max-w-52 rounded-2xl bg-snow p-4 sm:block md:right-6 md:top-6">
@@ -37,8 +49,8 @@
         <div class="grid items-end gap-6 py-10 md:grid-cols-3 md:gap-10">
             <p class="display text-balance text-2xl md:col-span-2 md:text-3xl">Potongan presisi, karakter tegas. <span class="text-flame">Rambut yang bicara</span> sebelum kamu.</p>
             <div class="flex flex-wrap gap-3 md:justify-end">
-                <x-pill :href="route('login')" variant="flame">Reservasi</x-pill>
-                <a href="#produk" class="inline-flex items-center rounded-full border border-ink/20 px-5 py-2.5 text-sm font-bold uppercase tracking-wide transition-colors hover:border-ink">Katalog</a>
+                <x-pill :href="$tujuanReservasi" variant="flame">Reservasi</x-pill>
+                <a href="{{ $tujuanKatalog }}" class="inline-flex items-center rounded-full border border-ink/20 px-5 py-2.5 text-sm font-bold uppercase tracking-wide transition-colors hover:border-ink">Katalog</a>
             </div>
         </div>
     </section>
@@ -65,13 +77,17 @@
 
     @if ($services->isNotEmpty())
     <section id="layanan" class="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-24">
-        <h2 class="display mb-10 text-balance text-4xl md:text-6xl">Apa yang<br><span class="text-flame">&rarr;</span> Kami kerjakan.</h2>
+        <div class="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <h2 class="display text-balance text-4xl md:text-6xl">Apa yang<br><span class="text-flame">&rarr;</span> Kami kerjakan.</h2>
+            <x-pill :href="$tujuanReservasi">Lihat jadwal</x-pill>
+        </div>
         <ul class="border-t border-ink">
             @foreach ($services as $s)
                 <li class="group grid grid-cols-12 items-center gap-4 rounded-lg border-b border-ink/15 px-2 py-5 transition-colors hover:bg-snow">
                     <h3 class="display col-span-12 text-2xl transition-colors group-hover:text-flame sm:col-span-5 md:text-3xl">{{ $s->name }}</h3>
-                    <p class="col-span-8 leading-relaxed text-mute sm:col-span-5">{{ $s->description }}</p>
-                    <p class="col-span-4 text-right font-bold sm:col-span-2">Rp {{ number_format($s->price, 0, ',', '.') }}</p>
+                    <p class="col-span-7 leading-relaxed text-mute sm:col-span-4">{{ $s->description }}</p>
+                    <p class="eyebrow col-span-2 sm:col-span-1">{{ $s->duration_minutes }}m</p>
+                    <p class="col-span-3 text-right font-bold sm:col-span-2">Rp {{ number_format($s->price, 0, ',', '.') }}</p>
                 </li>
             @endforeach
         </ul>
@@ -79,7 +95,10 @@
     @endif
 
     <section id="produk" class="mx-auto max-w-7xl border-t border-ink/15 px-4 py-16 md:px-8">
-        <h2 class="display mb-10 text-balance text-4xl md:text-6xl">Bawa pulang<br><span class="text-flame">&rarr;</span> Hasilnya.</h2>
+        <div class="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <h2 class="display text-balance text-4xl md:text-6xl">Bawa pulang<br><span class="text-flame">&rarr;</span> Hasilnya.</h2>
+            <x-pill :href="$tujuanKatalog">Lihat katalog</x-pill>
+        </div>
         <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
             @forelse ($products as $p)
                 <article class="group flex flex-col overflow-hidden rounded-2xl bg-snow">
@@ -104,7 +123,7 @@
             <div class="flex flex-col justify-between gap-10 p-8 md:p-12">
                 <p class="eyebrow text-flame">Reservasi online</p>
                 <h2 class="display text-balance text-5xl md:text-7xl">Siap tampil<br><span class="text-flame">lebih tajam</span><br>hari ini?</h2>
-                <div><x-pill :href="route('login')" variant="flame">Buat reservasi</x-pill></div>
+                <div><x-pill :href="$tujuanReservasi" variant="flame">Buat reservasi</x-pill></div>
             </div>
             <div class="relative min-h-64 bg-flame"><img src="{{ asset('img/shop.png') }}" alt="Interior Rusdi Cut" class="duo absolute inset-0 h-full w-full object-cover"></div>
         </div>

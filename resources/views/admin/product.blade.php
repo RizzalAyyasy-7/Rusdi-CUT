@@ -5,35 +5,81 @@
         ->orderBy('name')->paginate(10, ['*'], 'produk_page')->withQueryString()->fragment('produk');
     $editP = old('product_id');
 @endphp
+
 <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-    <div><p class="eyebrow text-mute">Harga &amp; stok</p><h1 class="display mt-2 text-4xl md:text-5xl">Kelola <span class="text-flame">produk.</span></h1></div>
+    <div>
+        <p class="eyebrow text-mute">Inventori hair product</p>
+        <h1 class="display mt-2 text-4xl md:text-5xl">Kelola <span class="text-flame">produk.</span></h1>
+    </div>
     <x-pill type="button" variant="flame" icon="plus" id="btn-tambah-produk">Tambah produk</x-pill>
 </div>
 @if (session('pesan_produk'))<div class="{{ $ok }}">{{ session('pesan_produk') }}</div>@endif
+@if (session('error_produk'))<div class="mt-6 rounded-2xl bg-red-100 px-4 py-3 text-sm font-semibold text-red-700">{{ session('error_produk') }}</div>@endif
 
 <form method="GET" action="{{ route('admin.dashboard') }}#produk" class="mt-6 flex flex-wrap items-center gap-2">
-    <input type="search" name="cari_produk" value="{{ request('cari_produk') }}" placeholder="Cari nama produk..." class="field !w-64">
+    <input type="search" name="cari_produk" value="{{ request('cari_produk') }}" placeholder="Cari nama produk..." class="field !w-64 !rounded-full">
     <button type="submit" class="rounded-full bg-ink px-5 py-3 text-xs font-bold uppercase text-snow hover:bg-flame">Cari</button>
     @if (request()->filled('cari_produk'))<a href="{{ route('admin.dashboard') }}#produk" class="text-xs font-bold text-mute hover:text-ink">Reset</a>@endif
 </form>
 
 <div class="mt-4 {{ $wrap }}">
     <table class="w-full whitespace-nowrap text-left text-sm">
-        <thead class="border-b border-ink/10 text-xs uppercase tracking-wider text-mute"><tr>@foreach (['No', 'Produk', 'Harga', 'Stok', 'Status', 'Aksi'] as $h)<th class="{{ $th }}">{{ $h }}</th>@endforeach</tr></thead>
+        <thead class="border-b border-ink/10 text-xs uppercase tracking-wider text-mute">
+            <tr>@foreach (['Produk', 'Harga', 'Stok', 'Status', ''] as $h)<th class="{{ $th }}">{{ $h }}</th>@endforeach</tr>
+        </thead>
         <tbody class="divide-y divide-ink/10">
             @forelse ($produk as $p)
+                @php $tipis = $p->stock < 5; @endphp
                 <tr>
-                    <td class="px-5 py-4 text-mute">{{ $produk->firstItem() + $loop->index }}</td>
-                    <td class="px-5 py-4"><span class="font-bold">{{ $p->name }}</span>@if ($p->description)<p class="text-xs text-mute">{{ \Illuminate\Support\Str::limit($p->description, 60) }}</p>@endif</td>
-                    <td class="px-5 py-4 font-bold">Rp {{ number_format($p->price, 0, ',', '.') }}</td>
-                    <td class="px-5 py-4"><span class="rounded-full px-3 py-1 text-xs font-bold {{ $p->stock > 0 ? 'bg-ink/10' : 'bg-red-100 text-red-700' }}">{{ $p->stock > 0 ? $p->stock : 'Habis' }}</span></td>
-                    <td class="px-5 py-4"><span class="rounded-full px-3 py-1 text-xs font-bold {{ $p->is_active ? 'bg-green-100 text-green-800' : 'bg-ink/10 text-mute' }}">{{ $p->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
                     <td class="px-5 py-4">
-                        <button type="button" class="btn-edit-produk {{ $btn }}" data-id="{{ $p->id }}" data-url="{{ route('admin.products.update', $p) }}" data-name="{{ $p->name }}" data-description="{{ $p->description }}" data-price="{{ (int) $p->price }}" data-stock="{{ $p->stock }}" data-active="{{ $p->is_active ? 1 : 0 }}">Edit</button>
-                        <form method="POST" action="{{ route('admin.products.destroy', $p) }}" class="inline" onsubmit="return confirm('Yakin hapus produk ini?')">@csrf @method('DELETE')<button type="submit" class="{{ $btnRed }}">Hapus</button></form>
+                        <span class="flex items-center gap-4">
+                            <img src="{{ asset('img/prod-' . ((($p->id - 1) % 4) + 1) . '.png') }}" alt="{{ $p->name }}" class="h-14 w-14 shrink-0 rounded-xl bg-paper object-cover">
+                            <span>
+                                <span class="block font-black uppercase">{{ $p->name }}</span>
+                                @if ($p->description)
+                                    <span class="block max-w-56 truncate text-xs text-mute">{{ $p->description }}</span>
+                                @endif
+                            </span>
+                        </span>
+                    </td>
+                    <td class="px-5 py-4 font-bold">Rp {{ number_format($p->price, 0, ',', '.') }}</td>
+                    <td class="px-5 py-4">
+                        <span class="flex items-center gap-3">
+                            <span class="font-bold {{ $tipis ? 'text-flame' : '' }}">{{ $p->stock }}</span>
+                            <span class="h-1.5 w-20 overflow-hidden rounded-full bg-paper">
+                                <span class="block h-full {{ $tipis ? 'bg-flame' : 'bg-ink' }}" style="width: {{ min(100, $p->stock / 30 * 100) }}%"></span>
+                            </span>
+                            @if ($p->stock <= 0)
+                                <span class="text-xs font-bold uppercase text-red-600">Habis</span>
+                            @elseif ($tipis)
+                                <span class="text-xs font-bold uppercase text-flame">Menipis</span>
+                            @endif
+                        </span>
+                    </td>
+                    <td class="px-5 py-4">
+                        <span class="rounded-full px-3 py-1 text-xs font-bold uppercase {{ $p->is_active ? 'bg-green-100 text-green-800' : 'bg-ink/10 text-mute' }}">{{ $p->is_active ? 'Aktif' : 'Nonaktif' }}</span>
+                    </td>
+                    <td class="px-5 py-4">
+                        <div class="flex justify-end gap-2">
+                            <button type="button"
+                                    class="btn-edit-produk grid h-9 w-9 place-items-center rounded-full bg-ink text-snow transition-colors hover:bg-flame"
+                                    aria-label="Edit {{ $p->name }}"
+                                    data-id="{{ $p->id }}" data-url="{{ route('admin.products.update', $p) }}" data-name="{{ $p->name }}"
+                                    data-description="{{ $p->description }}" data-price="{{ (int) $p->price }}" data-stock="{{ $p->stock }}" data-active="{{ $p->is_active ? 1 : 0 }}">
+                                <i data-lucide="pencil" class="h-4 w-4"></i>
+                            </button>
+                            <form method="POST" action="{{ route('admin.products.destroy', $p) }}" onsubmit="return confirm('Yakin hapus produk ini?')">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="grid h-9 w-9 place-items-center rounded-full border border-ink/20 transition-colors hover:border-flame hover:text-flame" aria-label="Hapus {{ $p->name }}">
+                                    <i data-lucide="trash-2" class="h-4 w-4"></i>
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
-            @empty<tr><td colspan="6" class="px-5 py-14 text-center text-mute">{{ request()->filled('cari_produk') ? 'Produk tidak ditemukan.' : 'Belum ada produk.' }}</td></tr>@endforelse
+            @empty
+                <tr><td colspan="5" class="px-5 py-14 text-center text-mute">{{ request()->filled('cari_produk') ? 'Produk tidak ditemukan.' : 'Belum ada produk.' }}</td></tr>
+            @endforelse
         </tbody>
     </table>
     @if ($produk->hasPages())<div class="border-t border-ink/10 px-5 py-4">{{ $produk->links() }}</div>@endif
@@ -58,6 +104,7 @@
         </div>
     </form>
 </dialog>
+
 @push('scripts')
 <script>
 (() => {

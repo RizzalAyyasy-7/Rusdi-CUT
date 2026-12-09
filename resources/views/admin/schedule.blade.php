@@ -1,4 +1,4 @@
-@php
+     @php
     $jadwalErr = $errors->getBag('jadwal');
     $hariJ = collect(range(0, 6))->map(fn ($i) => $now->copy()->addDays($i));
     $semua = \App\Models\BarberSchedule::whereBetween('schedule_date', [$hariJ->first()->toDateString(), $hariJ->last()->toDateString()])->get()
@@ -6,33 +6,63 @@
     $ada = $jadwalErr->any();
     $editJ = old('jadwal_id');
 @endphp
+
 <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-    <div><p class="eyebrow text-mute">7 hari ke depan</p><h1 class="display mt-2 text-4xl md:text-5xl">Jadwal <span class="text-flame">barber.</span></h1></div>
+    <div>
+        <p class="eyebrow text-mute">7 hari ke depan</p>
+        <h1 class="display mt-2 text-4xl md:text-5xl">Jadwal <span class="text-flame">barber.</span></h1>
+    </div>
     <x-pill type="button" variant="flame" icon="plus" id="btn-tambah-jadwal">Tambah jadwal</x-pill>
 </div>
 @if (session('pesan_jadwal'))<div class="{{ $ok }}">{{ session('pesan_jadwal') }}</div>@endif
 
-<div class="mt-8 {{ $wrap }} p-2">
+<p class="mt-6 flex items-center gap-2 text-sm text-mute">
+    <i data-lucide="mouse-pointer-click" class="h-4 w-4"></i> Klik sel untuk mengubah atau menambah jadwal.
+</p>
+
+<div class="mt-3 {{ $wrap }} p-2">
     <table class="w-full min-w-[56rem] text-sm">
-        <thead><tr><th class="p-3 text-left eyebrow">Barber</th>@foreach ($hariJ as $d)<th class="p-3 text-center eyebrow">{{ $d->locale('id')->translatedFormat('D d/m') }}</th>@endforeach</tr></thead>
-        <tbody>@forelse ($barbers as $b)
-            <tr class="border-t border-ink/10"><td class="p-3 font-bold">{{ $b->name }}</td>
-                @foreach ($hariJ as $d)@php $s = $semua[$b->id . '|' . $d->toDateString()] ?? null; @endphp
-                    <td class="p-1.5">
-                        @if ($s)
-                            <button type="button" class="btn-jadwal w-full rounded-xl px-2 py-3 text-center transition-colors {{ $s->is_active ? 'bg-ink text-snow hover:bg-flame' : 'bg-flame/10 text-flame hover:bg-flame hover:text-snow' }}"
-                                data-id="{{ $s->id }}" data-url="{{ route('admin.schedules.update', $s) }}" data-hapus="{{ route('admin.schedules.destroy', $s) }}" data-barber="{{ $b->id }}" data-date="{{ $d->toDateString() }}"
-                                data-start="{{ \Carbon\Carbon::parse($s->start_time)->format('H:i') }}" data-end="{{ \Carbon\Carbon::parse($s->end_time)->format('H:i') }}" data-active="{{ $s->is_active ? 1 : 0 }}">
-                                <span class="block text-xs font-black uppercase">{{ $s->is_active ? $s->slot_quota . ' slot' : 'Nonaktif' }}</span><span class="mt-0.5 block text-xs opacity-80">{{ \Carbon\Carbon::parse($s->start_time)->format('H:i') }}–{{ \Carbon\Carbon::parse($s->end_time)->format('H:i') }}</span>
-                            </button>
-                        @else
-                            <button type="button" class="btn-jadwal w-full rounded-xl border-2 border-dashed border-ink/15 py-3 text-mute hover:border-flame hover:text-flame" data-barber="{{ $b->id }}" data-date="{{ $d->toDateString() }}" aria-label="Tambah jadwal {{ $b->name }}"><i data-lucide="plus" class="mx-auto h-4 w-4"></i></button>
-                        @endif
-                    </td>
+        <thead>
+            <tr>
+                <th class="eyebrow p-3 text-left">Barber</th>
+                @foreach ($hariJ as $d)
+                    <th class="eyebrow p-3 text-center">{{ $d->locale('id')->translatedFormat('D d/m') }}</th>
                 @endforeach
             </tr>
-        @empty<tr><td colspan="8" class="p-8 text-center text-mute">Belum ada barber.</td></tr>@endforelse</tbody>
+        </thead>
+        <tbody>
+            @forelse ($barbers as $b)
+                <tr class="border-t border-ink/10">
+                    <td class="p-3 font-bold">{{ $b->name }}</td>
+                    @foreach ($hariJ as $d)
+                        @php $s = $semua[$b->id . '|' . $d->toDateString()] ?? null; @endphp
+                        <td class="p-1.5">
+                            @if ($s)
+                                <button type="button" class="btn-jadwal w-full rounded-xl px-2 py-3 text-center transition-colors {{ $s->is_active ? 'bg-ink text-snow hover:bg-flame' : 'bg-flame/10 text-flame hover:bg-flame hover:text-snow' }}"
+                                    data-id="{{ $s->id }}" data-url="{{ route('admin.schedules.update', $s) }}" data-hapus="{{ route('admin.schedules.destroy', $s) }}" data-barber="{{ $b->id }}" data-date="{{ $d->toDateString() }}"
+                                    data-start="{{ \Carbon\Carbon::parse($s->start_time)->format('H:i') }}" data-end="{{ \Carbon\Carbon::parse($s->end_time)->format('H:i') }}" data-active="{{ $s->is_active ? 1 : 0 }}">
+                                    <span class="block text-xs font-black uppercase">{{ $s->is_active ? $s->slot_quota . ' slot' : 'Nonaktif' }}</span>
+                                    <span class="mt-0.5 block text-xs opacity-80">{{ \Carbon\Carbon::parse($s->start_time)->format('H:i') }}–{{ \Carbon\Carbon::parse($s->end_time)->format('H:i') }}</span>
+                                </button>
+                            @else
+                                <button type="button" class="btn-jadwal w-full rounded-xl border-2 border-dashed border-ink/15 py-3 text-mute hover:border-flame hover:text-flame" data-barber="{{ $b->id }}" data-date="{{ $d->toDateString() }}" aria-label="Tambah jadwal {{ $b->name }}">
+                                    <i data-lucide="plus" class="mx-auto h-4 w-4"></i>
+                                </button>
+                            @endif
+                        </td>
+                    @endforeach
+                </tr>
+            @empty
+                <tr><td colspan="8" class="p-8 text-center text-mute">Belum ada barber.</td></tr>
+            @endforelse
+        </tbody>
     </table>
+</div>
+
+<div class="mt-4 flex flex-wrap gap-4 text-sm">
+    <span class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded bg-ink"></span>Aktif</span>
+    <span class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded bg-flame/20"></span>Nonaktif</span>
+    <span class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded border-2 border-dashed border-ink/20"></span>Belum diatur</span>
 </div>
 
 <dialog id="modal-jadwal" class="m-auto w-full max-w-lg rounded-3xl bg-paper p-6 shadow-2xl backdrop:bg-ink/60">
@@ -59,6 +89,7 @@
     </form>
     <form id="form-hapus-jadwal" method="POST">@csrf @method('DELETE')</form>
 </dialog>
+
 @push('scripts')
 <script>
 (() => {
@@ -77,5 +108,5 @@
     el.start_time.addEventListener('input', slot); el.end_time.addEventListener('input', slot);
     @if ($ada) m.showModal(); @endif
 })();
-</script>
+</script>    
 @endpush

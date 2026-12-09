@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
@@ -28,14 +29,22 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
+        if (DB::table('reservation_product')->where('product_id', $product->id)->exists()) {
+            return $this->kembali(null, 'Produk ini sudah terhubung dengan riwayat reservasi dan tidak dapat dihapus. Nonaktifkan saja produk ini.');
+        }
+
         $product->delete();
 
         return $this->kembali('Produk berhasil dihapus.');
     }
 
-    private function kembali(?string $pesan = null)
+    private function kembali(?string $pesan = null, ?string $error = null)
     {
         $redirect = redirect()->to(route('admin.dashboard') . '#produk');
+
+        if ($error) {
+            return $redirect->with('error_produk', $error);
+        }
 
         return $pesan ? $redirect->with('pesan_produk', $pesan) : $redirect;
     }

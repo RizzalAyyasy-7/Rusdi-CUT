@@ -72,11 +72,8 @@ class AuthController extends Controller
             return back()->withErrors(['username' => 'Akun tidak punya akses!']);
         }
         $request->session()->regenerate();
-        return redirect()->intended($roleId === 2 ? '/dashboard' : '/dashboard');
 
-        $request->session()->regenerate();
-
-        return redirect()->intended('/dashboard');
+        return redirect()->intended($roleId === 1 ? '/admin/dashboard' : '/dashboard');
     }
 
     public function logout(Request $request)

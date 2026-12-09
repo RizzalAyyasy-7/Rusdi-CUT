@@ -25,11 +25,13 @@ class ReservasiLogController extends Controller
             'status' => ['required', Rule::in(array_keys(self::TRANSISI))],
         ]);
 
-        if (! in_array($reservasi->status, self::TRANSISI[$data['status']], true)) {
-            return $this->kembali(null, 'Status reservasi ini sudah berubah, muat ulang halaman.');
-        }
+        $berhasil = DB::transaction(function () use ($reservasi, $data) {
+            $reservasi = Reservasi::whereKey($reservasi->id)->lockForUpdate()->first();
 
-        DB::transaction(function () use ($reservasi, $data) {
+            if (! $reservasi || ! in_array($reservasi->status, self::TRANSISI[$data['status']], true)) {
+                return false;
+            }
+
             if ($data['status'] === 'cancelled') {
                 $reservasi->load('products');
                 foreach ($reservasi->products as $produk) {
@@ -38,7 +40,13 @@ class ReservasiLogController extends Controller
             }
 
             $reservasi->update(['status' => $data['status']]);
+
+            return true;
         });
+
+        if (! $berhasil) {
+            return $this->kembali(null, 'Status reservasi ini sudah berubah, muat ulang halaman.');
+        }
 
         return $this->kembali(
             $data['status'] === 'confirmed' ? 'Reservasi berhasil dikonfirmasi.' : 'Reservasi berhasil dibatalkan.'

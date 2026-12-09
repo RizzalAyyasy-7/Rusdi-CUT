@@ -1,13 +1,15 @@
 import {
     createIcons, ArrowRight, ArrowLeft, ArrowUpRight, Eye, EyeOff, MapPin, Clock, Phone,
-    LayoutGrid, Sparkles, Scissors, CalendarDays, ClipboardList, Package, LogOut, Plus,
-    CalendarCheck, Wallet, TriangleAlert, Pencil, Trash2, X,
+    LayoutGrid, Sparkles, Scissors, CalendarDays, ClipboardList, Package, LogOut, Plus, Minus,
+    CalendarCheck, CalendarPlus, Wallet, TriangleAlert, Pencil, Trash2, X, History, ShoppingBag,
+    Check, Info, Search, MousePointerClick, ShieldCheck,
 } from 'lucide';
 
 const icons = {
     ArrowRight, ArrowLeft, ArrowUpRight, Eye, EyeOff, MapPin, Clock, Phone,
-    LayoutGrid, Sparkles, Scissors, CalendarDays, ClipboardList, Package, LogOut, Plus,
-    CalendarCheck, Wallet, TriangleAlert, Pencil, Trash2, X,
+    LayoutGrid, Sparkles, Scissors, CalendarDays, ClipboardList, Package, LogOut, Plus, Minus,
+    CalendarCheck, CalendarPlus, Wallet, TriangleAlert, Pencil, Trash2, X, History, ShoppingBag,
+    Check, Info, Search, MousePointerClick, ShieldCheck,
 };
 const draw = () => createIcons({ icons });
 

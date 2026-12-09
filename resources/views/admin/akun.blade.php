@@ -11,164 +11,93 @@
     $editingAkun = request('edit_akun')
         ? \App\Models\User::where('role_id', 1)->find(request('edit_akun'))
         : null;
-
-    $inputClass = 'mt-2 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-gray-50 focus:bg-white focus:border-gray-400 focus:ring-2 focus:ring-gray-100 outline-none transition';
 @endphp
 
-<div id="akun" class="space-y-6">
-
+<div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
     <div>
-        <h1 class="text-2xl font-bold tracking-tight text-gray-900">Kelola Admin</h1>
-        <p class="text-sm text-gray-500 mt-1">Tambahkan atau hapus akun yang dapat masuk ke dashboard admin.</p>
+        <p class="eyebrow text-mute">Manajemen staf</p>
+        <h1 class="display mt-2 text-4xl md:text-5xl">Kelola <span class="text-flame">admin.</span></h1>
     </div>
+</div>
 
-    @if (session('pesan_akun'))
-        <div class="flex items-center gap-3 bg-green-50 border border-green-100 text-green-700 rounded-xl px-4 py-3 text-sm">
-            <span class="text-lg">✓</span>
-            {{ session('pesan_akun') }}
+@if (session('pesan_akun'))<div class="{{ $ok }}">{{ session('pesan_akun') }}</div>@endif
+@if (session('error_akun'))<div class="mt-6 rounded-2xl bg-red-100 px-4 py-3 text-sm font-semibold text-red-700">{{ session('error_akun') }}</div>@endif
+
+<div class="mt-6 {{ $wrap }}">
+    <table class="w-full whitespace-nowrap text-left text-sm">
+        <thead class="border-b border-ink/10 text-xs uppercase tracking-wider text-mute">
+            <tr>@foreach (['No', 'Nama', 'Username', 'Email', 'Aksi'] as $h)<th class="{{ $th }}">{{ $h }}</th>@endforeach</tr>
+        </thead>
+        <tbody class="divide-y divide-ink/10">
+            @foreach ($admins as $a)
+                <tr class="hover:bg-paper/40">
+                    <td class="px-5 py-4 text-mute">{{ $admins->firstItem() + $loop->index }}</td>
+                    <td class="px-5 py-4 font-bold">{{ $a->name }}</td>
+                    <td class="px-5 py-4">{{ $a->username }}</td>
+                    <td class="px-5 py-4 text-mute">{{ $a->email }}</td>
+                    <td class="px-5 py-4">
+                        <div class="flex items-center gap-2">
+                            <a href="{{ route('admin.dashboard', array_merge(request()->only('akun_page'), ['edit_akun' => $a->id])) }}#akun" class="{{ $btn }}">Edit</a>
+                            @if ($a->id === auth()->id())
+                                <span class="rounded-full bg-paper px-3 py-1.5 text-xs font-bold text-mute">Akun Anda</span>
+                            @else
+                                <form method="POST" action="{{ route('admin.admins.destroy', $a) }}" onsubmit="return confirm('Yakin ingin menghapus akun admin ini?')">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="{{ $btnRed }}">Hapus</button>
+                                </form>
+                            @endif
+                        </div>
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+    @if ($admins->hasPages())<div class="border-t border-ink/10 px-5 py-4">{{ $admins->links() }}</div>@endif
+</div>
+
+<div class="mt-6 rounded-3xl bg-snow p-6 md:p-8">
+    <h2 class="display text-2xl">{{ $editingAkun ? 'Edit' : 'Tambah' }} <span class="text-flame">admin.</span></h2>
+    <p class="mt-1 text-sm text-mute">
+        {{ $editingAkun ? 'Perbarui data akun. Kosongkan password jika tidak ingin menggantinya.' : 'Akun baru langsung bisa login lewat halaman masuk.' }}
+    </p>
+
+    @if ($akunErr->any())
+        <div class="mt-4 rounded-2xl bg-red-100 px-4 py-3 text-sm text-red-700">
+            @foreach ($akunErr->all() as $e)<p>{{ $e }}</p>@endforeach
         </div>
     @endif
 
-    @if (session('error_akun'))
-        <div class="bg-red-50 border border-red-100 text-red-700 rounded-xl px-4 py-3 text-sm">
-            {{ session('error_akun') }}
-        </div>
-    @endif
+    <form method="POST" action="{{ $editingAkun ? route('admin.admins.update', $editingAkun) : route('admin.admins.store') }}" autocomplete="off" class="mt-6">
+        @csrf
+        @if ($editingAkun) @method('PUT') @endif
 
-    {{-- TABEL ADMIN --}}
-    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm whitespace-nowrap">
-                <thead>
-                    <tr class="bg-gray-50/80 text-left text-xs uppercase tracking-wide text-gray-500">
-                        <th class="px-5 py-4 font-semibold">No.</th>
-                        <th class="px-5 py-4 font-semibold">Nama</th>
-                        <th class="px-5 py-4 font-semibold">Username</th>
-                        <th class="px-5 py-4 font-semibold">Email</th>
-                        <th class="px-5 py-4 font-semibold text-right">Aksi</th>
-                    </tr>
-                </thead>
-
-                <tbody class="divide-y divide-gray-100">
-                    @foreach ($admins as $a)
-                        <tr class="hover:bg-gray-50/70 transition-colors duration-150">
-                            <td class="px-5 py-4 text-gray-400 text-xs">{{ $admins->firstItem() + $loop->index }}</td>
-                            <td class="px-5 py-4 font-medium text-gray-900">{{ $a->name }}</td>
-                            <td class="px-5 py-4 text-gray-700">{{ $a->username }}</td>
-                            <td class="px-5 py-4 text-gray-700">{{ $a->email }}</td>
-                            <td class="px-5 py-4">
-                                <div class="flex justify-end items-center gap-2">
-                                    <a href="{{ route('admin.dashboard', array_merge(request()->only('akun_page'), ['edit_akun' => $a->id])) }}#akun"
-                                       class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition">
-                                        Edit
-                                    </a>
-
-                                    @if ($a->id === auth()->id())
-                                        <span class="inline-flex items-center bg-gray-100 rounded-lg px-2.5 py-1 text-xs font-semibold text-gray-600">Akun Anda</span>
-                                    @else
-                                        <form method="POST" action="{{ route('admin.admins.destroy', $a) }}"
-                                              onsubmit="return confirm('Yakin ingin menghapus akun admin ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                    class="px-3 py-1.5 rounded-lg border border-red-100 text-xs font-medium text-red-600 hover:bg-red-50 transition">
-                                                Hapus
-                                            </button>
-                                        </form>
-                                    @endif
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+        <div class="grid gap-4 sm:grid-cols-2">
+            <label class="flex flex-col gap-2 sm:col-span-2"><span class="eyebrow">Nama lengkap</span>
+                <input type="text" name="name" required value="{{ old('name', $editingAkun->name ?? '') }}" class="field">
+            </label>
+            <label class="flex flex-col gap-2"><span class="eyebrow">Username</span>
+                <input type="text" name="username" required minlength="4" value="{{ old('username', $editingAkun->username ?? '') }}" class="field">
+            </label>
+            <label class="flex flex-col gap-2"><span class="eyebrow">Email</span>
+                <input type="email" name="email" required value="{{ old('email', $editingAkun->email ?? '') }}" class="field">
+            </label>
+            <label class="flex flex-col gap-2"><span class="eyebrow">{{ $editingAkun ? 'Password baru (opsional)' : 'Password' }}</span>
+                <input type="password" name="password" @required(! $editingAkun) minlength="8" autocomplete="new-password" class="field">
+            </label>
+            <label class="flex flex-col gap-2"><span class="eyebrow">Konfirmasi password</span>
+                <input type="password" name="password_confirmation" @required(! $editingAkun) minlength="8" autocomplete="new-password" class="field">
+            </label>
         </div>
 
-        @if ($admins->hasPages())
-            <div class="border-t border-gray-100 px-5 py-4">
-                {{ $admins->links() }}
-            </div>
-        @endif
-    </div>
-
-    {{-- FORM TAMBAH ADMIN --}}
-    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-            <div>
-                <h2 class="text-base font-bold text-gray-900">{{ $editingAkun ? 'Edit Admin' : 'Tambah Admin Baru' }}</h2>
-                <p class="text-xs text-gray-500 mt-1">
-                    {{ $editingAkun ? 'Perbarui data akun. Kosongkan password jika tidak ingin menggantinya.' : 'Akun baru langsung bisa login lewat halaman login admin.' }}
-                </p>
-            </div>
-            <div class="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center text-lg">{{ $editingAkun ? '✏️' : '＋' }}</div>
-        </div>
-
-        <div class="p-5">
-            @if ($akunErr->any())
-                <div class="mb-5 bg-red-50 border border-red-100 rounded-xl p-4 text-sm text-red-700">
-                    <p class="font-semibold mb-1">Ada informasi yang perlu diperbaiki:</p>
-                    <ul class="list-disc pl-5 space-y-1">
-                        @foreach ($akunErr->all() as $e)
-                            <li>{{ $e }}</li>
-                        @endforeach
-                    </ul>
-                </div>
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+            <button type="submit" class="rounded-full bg-ink px-6 py-2.5 text-sm font-bold uppercase text-snow transition-colors hover:bg-flame">
+                {{ $editingAkun ? 'Simpan perubahan' : 'Tambah admin' }}
+            </button>
+            @if ($editingAkun)
+                <a href="{{ route('admin.dashboard', request()->only('akun_page')) }}#akun" class="rounded-full border border-ink/20 px-5 py-2.5 text-sm font-bold uppercase hover:border-ink">Batal edit</a>
+            @else
+                <button type="reset" class="rounded-full border border-ink/20 px-5 py-2.5 text-sm font-bold uppercase hover:border-ink">Bersihkan</button>
             @endif
-
-            <form method="POST"
-                  action="{{ $editingAkun ? route('admin.admins.update', $editingAkun) : route('admin.admins.store') }}"
-                  autocomplete="off">
-                @csrf
-                @if ($editingAkun)
-                    @method('PUT')
-                @endif
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
-                    <label class="block sm:col-span-2">
-                        <span class="text-xs font-semibold text-gray-700">Nama Lengkap</span>
-                        <input type="text" name="name" required value="{{ old('name', $editingAkun->name ?? '') }}" class="{{ $inputClass }}">
-                    </label>
-
-                    <label class="block">
-                        <span class="text-xs font-semibold text-gray-700">Username</span>
-                        <input type="text" name="username" required minlength="4" value="{{ old('username', $editingAkun->username ?? '') }}" class="{{ $inputClass }}">
-                    </label>
-
-                    <label class="block">
-                        <span class="text-xs font-semibold text-gray-700">Email</span>
-                        <input type="email" name="email" required value="{{ old('email', $editingAkun->email ?? '') }}" class="{{ $inputClass }}">
-                    </label>
-
-                    <label class="block">
-                        <span class="text-xs font-semibold text-gray-700">{{ $editingAkun ? 'Password Baru (opsional)' : 'Password' }}</span>
-                        <input type="password" name="password" @required(! $editingAkun) minlength="8" autocomplete="new-password" class="{{ $inputClass }}">
-                    </label>
-
-                    <label class="block">
-                        <span class="text-xs font-semibold text-gray-700">Konfirmasi Password Baru</span>
-                        <input type="password" name="password_confirmation" @required(! $editingAkun) minlength="8" autocomplete="new-password" class="{{ $inputClass }}">
-                    </label>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2 mt-6 pt-5 border-t border-gray-100">
-                    <button type="submit"
-                            class="bg-gray-900 text-white text-xs font-semibold px-5 py-2.5 rounded-xl hover:bg-gray-700 transition">
-                        {{ $editingAkun ? 'Simpan Perubahan' : 'Tambah Admin' }}
-                    </button>
-
-                    @if ($editingAkun)
-                        <a href="{{ route('admin.dashboard', request()->only('akun_page')) }}#akun"
-                           class="border border-gray-200 text-gray-600 text-xs font-medium px-5 py-2.5 rounded-xl hover:bg-gray-50 transition">
-                            Batal Edit
-                        </a>
-                    @else
-                        <button type="reset"
-                                class="border border-gray-200 text-gray-600 text-xs font-medium px-5 py-2.5 rounded-xl hover:bg-gray-50 transition">
-                            Bersihkan Form
-                        </button>
-                    @endif
-                </div>
-            </form>
         </div>
-    </div>
+    </form>
 </div>

@@ -39,11 +39,12 @@ class ReservasiPelangganController extends Controller
             ->map(fn ($daftar) => $daftar->map(fn ($j) => $j->schedule_date->toDateString())->values());
 
         return view('dashboard', [
+            'services' => Service::where('is_active', true)->orderBy('id')->get(),
             'barbers'  => Barber::active()->orderBy('id')->get(),
             'jadwal'   => $jadwal,
             'hariIni'  => $hariIni,
             'products' => Product::where('is_active', true)->orderBy('name')->get(),
-            'riwayat'  => Reservasi::with(['barber', 'products'])
+            'riwayat'  => Reservasi::with(['barber', 'products', 'service'])
                 ->where('user_id', Auth::id())
                 ->orderByDesc('reservation_date')
                 ->orderByDesc('time_slot')
@@ -125,9 +126,11 @@ class ReservasiPelangganController extends Controller
             $reservasi = Reservasi::create([
                 'user_id'          => $request->user()->id,
                 'barber_id'        => $data['barber_id'],
+                'service_id'       => $data['service_id'] ?? null,
                 'reservation_date' => $data['reservation_date'],
                 'time_slot'        => $data['time_slot'],
                 'status'           => 'pending',
+                'notes'            => $data['notes'] ?? null,
             ]);
 
             foreach ($pilihanProduk as $pilihan) {
@@ -156,11 +159,13 @@ class ReservasiPelangganController extends Controller
         return view('reservasi.detail', [
             'mode'    => 'detail',
             'barber'  => $reservasi->barber,
+            'service' => $reservasi->service,
             'tanggal' => Carbon::parse($reservasi->reservation_date),
             'jam'     => substr($reservasi->time_slot, 0, 5),
             'kode'    => '#RSV-' . str_pad($reservasi->id, 3, '0', STR_PAD_LEFT),
             'status'  => $reservasi->status,
-            'biaya'   => $this->biaya(),
+            'notes'   => $reservasi->notes,
+            'biaya'   => $reservasi->service ? (float) $reservasi->service->price : $this->biaya(),
             'pilihan' => null,
             'produk'  => $reservasi->products->map(fn ($p) => [
                 'nama'     => $p->name,
@@ -174,17 +179,25 @@ class ReservasiPelangganController extends Controller
     {
         abort_unless((int) $reservasi->user_id === (int) Auth::id(), 404);
 
-        if ($reservasi->status !== 'pending') {
-            return $this->ke('riwayat', error: 'Hanya reservasi yang masih menunggu yang bisa dibatalkan.');
-        }
+        $dibatalkan = DB::transaction(function () use ($reservasi) {
+            $reservasi = Reservasi::whereKey($reservasi->id)->lockForUpdate()->first();
 
-        DB::transaction(function () use ($reservasi) {
+            if (! $reservasi || $reservasi->status !== 'pending') {
+                return false;
+            }
+
             $reservasi->load('products');
             foreach ($reservasi->products as $produk) {
                 $produk->increment('stock', (int) $produk->pivot->quantity);
             }
             $reservasi->update(['status' => 'cancelled']);
+
+            return true;
         });
+
+        if (! $dibatalkan) {
+            return $this->ke('riwayat', error: 'Hanya reservasi yang masih menunggu yang bisa dibatalkan.');
+        }
 
         return $this->ke('riwayat', pesan: 'Reservasi berhasil dibatalkan.');
     }
@@ -192,9 +205,11 @@ class ReservasiPelangganController extends Controller
     private function pilihan(Request $request): ?array
     {
         $validator = Validator::make($request->all(), [
+            'service_id'       => ['nullable', 'integer', 'exists:services,id'],
             'barber_id'        => ['required', 'integer', 'exists:barbers,id'],
             'reservation_date' => ['required', 'date_format:Y-m-d'],
             'time_slot'        => ['required', 'date_format:H:i'],
+            'notes'            => ['nullable', 'string', 'max:500'],
         ]);
 
         return $validator->fails() ? null : $validator->validated();

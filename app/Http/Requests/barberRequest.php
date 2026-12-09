@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class barberRequest extends FormRequest
 {
@@ -32,7 +33,8 @@ class barberRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'specialization' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'regex:/^(\+62|62|0)8[0-9]{8,13}$/'],
-            'email' => ['required', 'email', 'max:255', 'unique:barbers,email'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('barbers', 'email')->ignore($this->route('barber'))],
+            'status' => ['sometimes', Rule::in(['active', 'inactive'])],
         ];
     }
 
