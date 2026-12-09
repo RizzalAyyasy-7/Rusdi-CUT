@@ -7,7 +7,7 @@
     @csrf
     <input type="hidden" name="barber_id" id="r-barber">
     <input type="hidden" name="time_slot" id="r-jam">
-    <div id="r-produk-input"></div>
+    <div id="r-product-inputs"></div>
 
     <div>
         <div class="mb-4 flex items-center justify-between"><h2 class="display text-2xl">1. Barber</h2><span id="r-terpilih" class="text-xs font-semibold text-flame"></span></div>
@@ -37,16 +37,17 @@
         <div class="mt-8 flex items-center justify-between"><h3 class="eyebrow">Jam tersedia</h3><span id="r-jam-info" class="text-xs font-semibold text-flame"></span></div>
         <div id="r-slots" class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5"><p class="col-span-full text-sm text-mute">Pilih barber dan tanggal dulu.</p></div>
     </div>
-</form>
 
-<div class="mt-16">
-    <h2 class="display mb-4 text-2xl">3. Katalog produk</h2>
+    <div class="mt-16">
+    <h2 class="display mb-1 text-2xl">3. Tambah produk</h2>
+    <p class="mb-4 text-sm text-mute">Opsional. Produk dibayar di kasir bersama reservasi.</p>
     @if ($products->isEmpty())
         <p class="text-sm text-mute">Belum ada produk.</p>
     @else
         <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
             @foreach ($products as $p)
-                <div class="overflow-hidden rounded-2xl bg-snow">
+                <div class="produk-card overflow-hidden rounded-2xl bg-snow transition-shadow {{ $p->stock > 0 ? '' : 'opacity-60' }}"
+                     data-id="{{ $p->id }}" data-nama="{{ $p->name }}" data-harga="{{ $p->price }}" data-stok="{{ $p->stock }}">
                     <img src="{{ asset('img/prod-' . ((($p->id - 1) % 4) + 1) . '.png') }}" alt="{{ $p->name }}" class="aspect-square w-full object-cover">
                     <div class="p-4">
                         <p class="font-black uppercase leading-tight">{{ $p->name }}</p>
@@ -54,11 +55,12 @@
                         @if ($p->stock <= 0)
                             <span class="mt-2 inline-block rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold uppercase text-snow">Habis</span>
                         @else
-                            <p class="mt-1 text-xs text-mute">Stok {{ $p->stock }}</p>
-                            <div class="produk-step mt-3 flex items-center justify-between rounded-full bg-paper p-1" data-id="{{ $p->id }}" data-nama="{{ $p->name }}" data-harga="{{ (float) $p->price }}" data-stok="{{ $p->stock }}">
-                                <button type="button" data-aksi="kurang" disabled aria-label="Kurangi {{ $p->name }}" class="grid h-8 w-8 place-items-center rounded-full bg-snow font-black transition-colors hover:bg-ink hover:text-snow disabled:cursor-not-allowed disabled:opacity-30">&minus;</button>
-                                <span data-qty class="min-w-8 text-center text-sm font-black" aria-live="polite">0</span>
-                                <button type="button" data-aksi="tambah" aria-label="Tambah {{ $p->name }}" class="grid h-8 w-8 place-items-center rounded-full bg-ink font-black text-snow transition-colors hover:bg-flame disabled:cursor-not-allowed disabled:opacity-30">+</button>
+                            <p class="mt-1 text-xs text-mute">Stok: {{ $p->stock }}</p>
+                            <button type="button" class="produk-toggle mt-3 w-full rounded-full bg-ink py-2.5 text-xs font-bold uppercase tracking-wide text-snow transition-colors hover:bg-flame">Tambah</button>
+                            <div class="produk-kontrol mt-3 hidden items-center justify-between rounded-full bg-paper p-1">
+                                <button type="button" class="produk-kurang grid h-8 w-8 place-items-center rounded-full bg-snow font-black" aria-label="Kurangi {{ $p->name }}">-</button>
+                                <span class="produk-qty text-sm font-black">1</span>
+                                <button type="button" class="produk-tambah grid h-8 w-8 place-items-center rounded-full bg-snow font-black" aria-label="Tambah {{ $p->name }}">+</button>
                             </div>
                         @endif
                     </div>
@@ -68,10 +70,13 @@
     @endif
 </div>
 
-<div class="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-ink p-6 text-snow">
-    <div><p class="eyebrow text-snow/60">Ringkasan sementara</p><p id="r-ringkas" class="mt-1 font-bold">Belum ada pilihan</p></div>
-    <button type="submit" form="form-reservasi" id="r-lanjut" disabled class="rounded-full bg-flame px-6 py-3 text-sm font-bold uppercase tracking-wide text-snow transition-colors hover:bg-snow hover:text-ink disabled:cursor-not-allowed disabled:opacity-40">Lanjut ke konfirmasi</button>
-</div>
+    <div class="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-ink p-6 text-snow">
+        <div><p class="eyebrow text-snow/60">Ringkasan sementara</p><p id="r-ringkas" class="mt-1 font-bold">Belum ada pilihan</p></div>
+        <button type="submit" id="r-lanjut" disabled class="rounded-full bg-flame px-6 py-3 text-sm font-bold uppercase tracking-wide text-snow transition-colors hover:bg-snow hover:text-ink disabled:cursor-not-allowed disabled:opacity-40">Lanjut ke konfirmasi</button>
+    </div>
+</form>
+
+
 
 @push('scripts')
 <script>
@@ -80,15 +85,20 @@
     const SLOT = 'rounded-xl bg-snow py-3 text-sm font-bold hover:bg-ink hover:text-snow', PILIH = 'rounded-xl bg-flame py-3 text-sm font-bold text-snow',
           PENUH = 'rounded-xl bg-ink/10 py-3 text-sm text-mute line-through cursor-not-allowed', CHIP = 'rounded-full border border-ink/20 bg-snow px-3 py-1 text-xs font-semibold hover:border-ink';
     let namaBarber = '', permintaan = 0;
-    const pilihanProduk = new Map();
+    const produkDipilih = new Map();
+    const rupiah = n => 'Rp ' + new Intl.NumberFormat('id-ID').format(Number(n) || 0);
     const tglPanjang = t => new Date(t + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
     const tglPendek = t => new Date(t + 'T00:00:00Z').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 
     function pesanSlot(teks) { const p = document.createElement('p'); p.className = 'col-span-full text-sm text-mute'; p.textContent = teks; $('r-slots').replaceChildren(p); }
     function ringkasan() {
         const ok = $('r-barber').value && $('r-tanggal').value && $('r-jam').value;
-        const jml = [...pilihanProduk.values()].reduce((t, p) => t + p.qty, 0);
-        $('r-ringkas').textContent = ok ? namaBarber + ' • ' + tglPanjang($('r-tanggal').value) + ' • ' + $('r-jam').value + ' WIB' + (jml ? ' • ' + jml + ' produk' : '') : 'Belum ada pilihan';
+        let teks = ok ? namaBarber + ' • ' + tglPanjang($('r-tanggal').value) + ' • ' + $('r-jam').value + ' WIB' : 'Belum ada pilihan';
+        if (produkDipilih.size) {
+            let total = 0; produkDipilih.forEach(p => { total += Number(p.harga) * p.qty; });
+            teks += ' • ' + produkDipilih.size + ' produk (' + rupiah(total) + ')';
+        }
+        $('r-ringkas').textContent = teks;
         $('r-lanjut').disabled = !ok;
     }
     function pilihJam(jam) {
@@ -136,23 +146,38 @@
         $('r-terpilih').textContent = 'Terpilih: ' + namaBarber;
         tampilTanggal(btn.dataset.id); muatSlot();
     }));
-    const hidden = (name, value, data = {}) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = name; i.value = value; Object.assign(i.dataset, data); return i; };
-    function syncProduk() {
-        $('r-produk-input').replaceChildren(...[...pilihanProduk].flatMap(([id, p]) => [hidden('product_ids[]', id, { nama: p.nama, harga: p.harga }), hidden('quantities[]', p.qty)]));
-    }
-    document.querySelectorAll('.produk-step').forEach(box => {
-        const id = box.dataset.id, stok = Number(box.dataset.stok), label = box.querySelector('[data-qty]');
-        const kurang = box.querySelector('[data-aksi="kurang"]'), tambah = box.querySelector('[data-aksi="tambah"]');
-        const set = q => {
-            q = Math.max(0, Math.min(stok, q));
-            if (q) pilihanProduk.set(id, { nama: box.dataset.nama, harga: Number(box.dataset.harga), qty: q }); else pilihanProduk.delete(id);
-            label.textContent = q; kurang.disabled = q === 0; tambah.disabled = q >= stok;
-            syncProduk(); ringkasan();
-        };
-        kurang.addEventListener('click', () => set((pilihanProduk.get(id)?.qty || 0) - 1));
-        tambah.addEventListener('click', () => set((pilihanProduk.get(id)?.qty || 0) + 1));
-    });
     $('r-tanggal').addEventListener('change', muatSlot);
+
+    function perbaruiProduk() {
+        const wadah = $('r-product-inputs'), f = $('form-reservasi'), daftar = []; let total = 0;
+        wadah.replaceChildren();
+        produkDipilih.forEach(p => {
+            [['product_ids[]', p.id], ['quantities[]', p.qty]].forEach(([nama, nilai]) => {
+                const i = document.createElement('input'); i.type = 'hidden'; i.name = nama; i.value = nilai; wadah.appendChild(i);
+            });
+            daftar.push(p.qty + 'x ' + p.nama); total += Number(p.harga) * p.qty;
+        });
+        f.dataset.produk = daftar.join(', '); f.dataset.totalProduk = total ? String(total) : '';
+        ringkasan();
+    }
+    document.querySelectorAll('.produk-card').forEach(kartu => {
+        const stok = Number(kartu.dataset.stok), qtyEl = kartu.querySelector('.produk-qty');
+        if (!qtyEl || stok <= 0) return;
+        const atur = n => {
+            n = Math.max(0, Math.min(stok, n));
+            qtyEl.textContent = String(n);
+            const kontrol = kartu.querySelector('.produk-kontrol');
+            kontrol.classList.toggle('hidden', n === 0); kontrol.classList.toggle('flex', n > 0);
+            kartu.querySelector('.produk-toggle').classList.toggle('hidden', n > 0);
+            kartu.classList.toggle('ring-4', n > 0); kartu.classList.toggle('ring-flame', n > 0);
+            if (n > 0) produkDipilih.set(kartu.dataset.id, { id: kartu.dataset.id, nama: kartu.dataset.nama, harga: kartu.dataset.harga, qty: n });
+            else produkDipilih.delete(kartu.dataset.id);
+            perbaruiProduk();
+        };
+        kartu.querySelector('.produk-toggle').addEventListener('click', () => atur(1));
+        kartu.querySelector('.produk-tambah').addEventListener('click', () => atur(Number(qtyEl.textContent) + 1));
+        kartu.querySelector('.produk-kurang').addEventListener('click', () => atur(Number(qtyEl.textContent) - 1));
+    });
     ringkasan();
 })();
 </script>

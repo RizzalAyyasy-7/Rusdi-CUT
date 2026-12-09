@@ -6,7 +6,7 @@
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 md:px-8">
         <x-logo />
         <nav class="flex items-center gap-1 rounded-full bg-snow p-1 text-xs font-bold uppercase tracking-wide md:text-sm" aria-label="Utama">
-            @foreach (['about' => 'About', 'reservasi' => 'Reservasi', 'riwayat' => 'Riwayat'] as $k => $l)
+            @foreach (['about' => 'About', 'reservasi' => 'Reservasi', 'katalog' => 'Katalog', 'riwayat' => 'Riwayat'] as $k => $l)
                 <a href="{{ route('dashboard') }}#{{ $k }}" data-tab="{{ $k }}" class="rounded-full px-3 py-2 text-mute hover:text-ink md:px-5">{{ $l }}</a>
             @endforeach
             <form method="POST" action="{{ route('logout') }}">@csrf

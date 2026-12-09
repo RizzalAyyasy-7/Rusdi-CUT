@@ -17,6 +17,7 @@
 </section>
 
 <section id="tab-reservasi" class="panel hidden">@include('reservasi')</section>
+@include('katalog')
 @include('riwayat')
 @include('konfirmasi_reservasi', ['formId' => 'form-reservasi'])
 @endsection
