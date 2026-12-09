@@ -9,7 +9,7 @@
     <div class="mt-10 overflow-x-auto rounded-3xl bg-snow">
         <table class="w-full text-left text-sm">
             <thead class="border-b border-ink/10 text-xs uppercase tracking-wider text-mute">
-                <tr>@foreach (['No', 'Barber', 'Tanggal', 'Jam', 'Status', 'Aksi'] as $h)<th class="px-5 py-4 font-semibold">{{ $h }}</th>@endforeach</tr>
+                <tr>@foreach (['No', 'Barber', 'Tanggal', 'Jam', 'Produk', 'Status', 'Aksi'] as $h)<th class="px-5 py-4 font-semibold">{{ $h }}</th>@endforeach</tr>
             </thead>
             <tbody class="divide-y divide-ink/10">
                 @forelse ($riwayat as $r)
@@ -18,6 +18,13 @@
                         <td class="px-5 py-4 font-bold">{{ $r->barber->name ?? '-' }}</td>
                         <td class="whitespace-nowrap px-5 py-4">{{ \Illuminate\Support\Carbon::parse($r->reservation_date)->locale('id')->translatedFormat('d F Y') }}</td>
                         <td class="whitespace-nowrap px-5 py-4">{{ substr($r->time_slot, 0, 5) }} WIB</td>
+                        <td class="min-w-[140px] px-5 py-4 text-xs">
+                            @forelse ($r->products as $p)
+                                <p class="leading-5">{{ $p->name }} <span class="text-mute">&times;{{ $p->pivot->quantity }}</span></p>
+                            @empty
+                                <span class="text-mute">-</span>
+                            @endforelse
+                        </td>
                         <td class="px-5 py-4"><span class="rounded-full px-3 py-1 text-xs font-bold {{ $badge[$r->status] ?? $badge['pending'] }}">{{ $label[$r->status][0] ?? $r->status }}</span></td>
                         <td class="whitespace-nowrap px-5 py-4">
                             <a href="{{ route('reservasi.show', $r) }}" class="font-bold underline hover:text-flame">Detail</a>
@@ -29,7 +36,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="px-5 py-12 text-center text-mute">Belum ada riwayat reservasi.</td></tr>
+                    <tr><td colspan="7" class="px-5 py-12 text-center text-mute">Belum ada riwayat reservasi.</td></tr>
                 @endforelse
             </tbody>
         </table>
