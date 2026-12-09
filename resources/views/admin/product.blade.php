@@ -4,8 +4,10 @@
     $categories = \App\Models\Categorie::orderBy('name')->get();
     $produk = \App\Models\Product::with('categorie')
         ->when(request('cari_produk'), fn ($q, $v) => $q->whereRaw('LOWER(name) LIKE ?', ['%' . mb_strtolower($v) . '%']))
+        ->when(request('kat_produk'), fn ($q, $v) => $q->where('categorie_id', $v))
         ->orderBy('name')->paginate(10, ['*'], 'produk_page')->withQueryString()->fragment('produk');
     $editP = old('product_id');
+    $katAktif = (string) request('kat_produk', '');
 @endphp
 
 <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -13,22 +15,38 @@
         <p class="eyebrow text-mute">Inventori hair product</p>
         <h1 class="display mt-2 text-4xl md:text-5xl">Kelola <span class="text-flame">produk.</span></h1>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
-        <button type="button" id="btn-tambah-kategori"
-                class="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-snow px-5 py-2.5 text-sm font-bold uppercase tracking-wide transition-colors hover:border-ink">
-            <i data-lucide="plus" class="h-4 w-4"></i>Tambah kategori
-        </button>
-        <x-pill type="button" variant="flame" icon="plus" id="btn-tambah-produk">Tambah produk</x-pill>
-    </div>
+    <x-pill type="button" variant="flame" icon="plus" id="btn-tambah-produk">Tambah produk</x-pill>
 </div>
 @if (session('pesan_produk'))<div class="{{ $ok }}">{{ session('pesan_produk') }}</div>@endif
 @if (session('error_produk'))<div class="mt-6 rounded-2xl bg-red-100 px-4 py-3 text-sm font-semibold text-red-700">{{ session('error_produk') }}</div>@endif
 
-<form method="GET" action="{{ route('admin.dashboard') }}#produk" class="mt-6 flex flex-wrap items-center gap-2">
-    <input type="search" name="cari_produk" value="{{ request('cari_produk') }}" placeholder="Cari nama produk..." class="field !w-64 !rounded-full">
-    <button type="submit" class="rounded-full bg-ink px-5 py-3 text-xs font-bold uppercase text-snow hover:bg-flame">Cari</button>
-    @if (request()->filled('cari_produk'))<a href="{{ route('admin.dashboard') }}#produk" class="text-xs font-bold text-mute hover:text-ink">Reset</a>@endif
-</form>
+<div class="mt-6 flex flex-wrap items-center gap-3">
+    <form method="GET" action="{{ route('admin.dashboard') }}#produk" class="flex flex-wrap items-center gap-2">
+        @if ($katAktif !== '')<input type="hidden" name="kat_produk" value="{{ $katAktif }}">@endif
+        <input type="search" name="cari_produk" value="{{ request('cari_produk') }}" placeholder="Cari nama produk..." class="field !w-64 !rounded-full">
+        <button type="submit" class="rounded-full bg-ink px-5 py-3 text-xs font-bold uppercase text-snow hover:bg-flame">Cari</button>
+        @if (request()->filled('cari_produk') || $katAktif !== '')
+            <a href="{{ route('admin.dashboard') }}#produk" class="text-xs font-bold text-mute hover:text-ink">Reset</a>
+        @endif
+    </form>
+
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="{{ route('admin.dashboard', array_filter(['cari_produk' => request('cari_produk')])) }}#produk"
+           class="shrink-0 rounded-full px-4 py-2 text-xs font-bold uppercase transition-colors {{ $katAktif === '' ? 'bg-ink text-snow' : 'bg-snow hover:bg-ink/5' }}">
+            Semua
+        </a>
+        @foreach ($categories as $cat)
+            <a href="{{ route('admin.dashboard', array_filter(['cari_produk' => request('cari_produk'), 'kat_produk' => $cat->id])) }}#produk"
+               class="shrink-0 rounded-full px-4 py-2 text-xs font-bold uppercase transition-colors {{ $katAktif === (string) $cat->id ? 'bg-ink text-snow' : 'bg-snow hover:bg-ink/5' }}">
+                {{ $cat->name }}
+            </a>
+        @endforeach
+        <button type="button" id="btn-tambah-kategori"
+                class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-flame bg-snow px-4 py-2 text-xs font-bold uppercase text-flame transition-colors hover:bg-flame hover:text-snow">
+            <i data-lucide="plus" class="h-3.5 w-3.5"></i>Tambah kategori
+        </button>
+    </div>
+</div>
 
 <div class="mt-4 {{ $wrap }}">
     <table class="w-full whitespace-nowrap text-left text-sm">
@@ -94,7 +112,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="px-5 py-14 text-center text-mute">{{ request()->filled('cari_produk') ? 'Produk tidak ditemukan.' : 'Belum ada produk.' }}</td></tr>
+                <tr><td colspan="6" class="px-5 py-14 text-center text-mute">{{ request()->filled('cari_produk') || $katAktif !== '' ? 'Produk tidak ditemukan.' : 'Belum ada produk.' }}</td></tr>
             @endforelse
         </tbody>
     </table>
@@ -122,26 +140,15 @@
 
         <label class="flex flex-col gap-2"><span class="eyebrow">Nama produk</span><input class="field" name="name" value="{{ old('name') }}" required></label>
 
-        <div class="flex flex-col gap-2">
-            <div class="flex items-center justify-between gap-2">
-                <label for="p-categorie" class="eyebrow">Kategori produk</label>
-                <button type="button" id="btn-kat-inline" class="text-xs font-bold uppercase text-flame hover:underline">+ Tambah kategori</button>
-            </div>
+        <label class="flex flex-col gap-2">
+            <span class="eyebrow">Kategori produk</span>
             <select class="field" name="categorie_id" id="p-categorie" required>
                 <option value="">Pilih kategori...</option>
                 @foreach ($categories as $cat)
                     <option value="{{ $cat->id }}" @selected(old('categorie_id') == $cat->id)>{{ $cat->name }}</option>
                 @endforeach
             </select>
-            <div id="kat-inline-box" class="hidden flex-col gap-2 rounded-2xl bg-snow p-3">
-                <div class="flex items-center gap-2">
-                    <input type="text" id="kat-inline-name" placeholder="Nama kategori baru..." class="field !py-2 !text-sm">
-                    <button type="button" id="btn-kat-inline-save" class="shrink-0 rounded-full bg-flame px-4 py-2 text-xs font-bold uppercase text-snow hover:bg-ink">Simpan</button>
-                    <button type="button" id="btn-kat-inline-cancel" class="shrink-0 rounded-full border border-ink/20 px-3 py-2 text-xs font-bold uppercase hover:border-ink">Batal</button>
-                </div>
-                <p id="kat-inline-err" class="hidden text-xs font-semibold text-red-600"></p>
-            </div>
-        </div>
+        </label>
 
         <label class="flex flex-col gap-2"><span class="eyebrow">Deskripsi (opsional)</span><textarea class="field" name="description" rows="2">{{ old('description') }}</textarea></label>
         <div class="grid grid-cols-2 gap-4">
@@ -180,9 +187,6 @@
     const imgInput = document.getElementById('p-image'), preview = document.getElementById('p-preview');
     const defaultPreview = @json(asset('img/prod-1.png'));
     const katSelect = document.getElementById('p-categorie');
-    const katBox = document.getElementById('kat-inline-box'), katInput = document.getElementById('kat-inline-name'), katErr = document.getElementById('kat-inline-err');
-    const katUrl = @json(route('admin.categories.store'));
-    const csrf = @json(csrf_token());
 
     imgInput.addEventListener('change', () => {
         const file = imgInput.files?.[0];
@@ -190,75 +194,6 @@
         const reader = new FileReader();
         reader.onload = ev => { preview.src = ev.target.result; };
         reader.readAsDataURL(file);
-    });
-
-    function tutupInlineKat() {
-        katBox.classList.add('hidden');
-        katBox.classList.remove('flex');
-        katInput.value = '';
-        katErr.classList.add('hidden');
-        katErr.textContent = '';
-    }
-
-    document.getElementById('btn-kat-inline').addEventListener('click', () => {
-        const isHidden = katBox.classList.contains('hidden');
-        if (isHidden) {
-            katBox.classList.remove('hidden');
-            katBox.classList.add('flex');
-            katInput.focus();
-        } else {
-            tutupInlineKat();
-        }
-    });
-    document.getElementById('btn-kat-inline-cancel').addEventListener('click', tutupInlineKat);
-
-    async function simpanInlineKat() {
-        const name = katInput.value.trim();
-        if (!name) {
-            katErr.textContent = 'Nama kategori wajib diisi!';
-            katErr.classList.remove('hidden');
-            return;
-        }
-        const btn = document.getElementById('btn-kat-inline-save');
-        btn.disabled = true;
-        katErr.classList.add('hidden');
-        try {
-            const res = await fetch(katUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': csrf,
-                },
-                credentials: 'same-origin',
-                body: JSON.stringify({ name }),
-            });
-            const data = await res.json();
-            if (!res.ok) {
-                katErr.textContent = data.message || 'Gagal menambah kategori.';
-                katErr.classList.remove('hidden');
-                return;
-            }
-            const opt = document.createElement('option');
-            opt.value = data.category.id;
-            opt.textContent = data.category.name;
-            katSelect.appendChild(opt);
-            katSelect.value = String(data.category.id);
-            tutupInlineKat();
-        } catch (e) {
-            katErr.textContent = 'Terjadi kesalahan jaringan, coba lagi.';
-            katErr.classList.remove('hidden');
-        } finally {
-            btn.disabled = false;
-        }
-    }
-
-    document.getElementById('btn-kat-inline-save').addEventListener('click', simpanInlineKat);
-    katInput.addEventListener('keydown', e => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            simpanInlineKat();
-        }
     });
 
     function buka(d) {
@@ -269,7 +204,6 @@
         katSelect.value = e && d.categorie ? d.categorie : '';
         imgInput.value = '';
         preview.src = e && d.image ? d.image : defaultPreview;
-        tutupInlineKat();
         f.querySelector('input[type=checkbox][name=is_active]').checked = e ? d.active === '1' : true;
         m.showModal();
     }

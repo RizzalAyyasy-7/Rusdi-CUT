@@ -136,7 +136,7 @@
                             <img src="{{ $p->imageUrl() }}" alt="{{ $p->name }}" class="h-16 w-16 rounded-xl bg-paper object-cover">
                             <div class="min-w-0 flex-1">
                                 <h3 class="truncate font-black uppercase">{{ $p->name }}</h3>
-                                <p class="text-sm text-mute">Rp {{ number_format($p->price, 0, ',', '.') }} · stok {{ $p->stock > 0 ? $p->stock : 'Habis' }}</p>
+                                <p class="text-sm text-mute">Rp {{ number_format($p->price, 0, ',', '.') }}</p>
                             </div>
                             @if ($p->stock <= 0)
                                 <span class="rounded-full bg-ink px-3 py-1 text-xs font-bold uppercase text-snow">Habis</span>

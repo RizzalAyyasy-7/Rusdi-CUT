@@ -14,7 +14,9 @@
         ->withQueryString()
         ->fragment('katalog');
 
-    $orderMenunggu = \App\Models\Order::where('status', 'pending')->count();
+    $orderCounts = \App\Models\Order::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+    $orderTotalSemua = $orderCounts->sum();
+    $orderMenunggu = $orderCounts['pending'] ?? 0;
 @endphp
 
 <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -30,18 +32,28 @@
 @if (session('pesan_order'))<div class="{{ $ok }}">{{ session('pesan_order') }}</div>@endif
 @if (session('error_order'))<div class="mt-6 rounded-2xl bg-red-100 px-4 py-3 text-sm font-semibold text-red-700">{{ session('error_order') }}</div>@endif
 
-<form method="GET" action="{{ route('admin.dashboard') }}#katalog" class="mt-6 flex flex-wrap items-center gap-2">
-    <select name="ord_status" onchange="this.form.submit()" class="field !w-auto !rounded-full">
-        <option value="">Semua status</option>
+<div class="mt-6 flex flex-wrap items-center gap-3">
+    <form method="GET" action="{{ route('admin.dashboard') }}#katalog" class="flex items-center gap-2">
+        @if (request('ord_status'))<input type="hidden" name="ord_status" value="{{ request('ord_status') }}">@endif
+        <x-date-picker name="ord_tanggal" :value="request('ord_tanggal', '')" :auto-submit="true" :rounded-full="true" />
+        @if (request()->filled('ord_status') || request()->filled('ord_tanggal'))
+            <a href="{{ route('admin.dashboard') }}#katalog" class="text-xs font-bold text-mute hover:text-ink">Reset</a>
+        @endif
+    </form>
+
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="{{ route('admin.dashboard', array_filter(['ord_tanggal' => request('ord_tanggal')])) }}#katalog"
+           class="shrink-0 rounded-full px-4 py-2 text-xs font-bold uppercase transition-colors {{ request('ord_status', '') === '' ? 'bg-ink text-snow' : 'bg-snow hover:bg-ink/5' }}">
+            Semua <span class="opacity-60">{{ $orderTotalSemua }}</span>
+        </a>
         @foreach ($infoOrder as $kode => $info)
-            <option value="{{ $kode }}" @selected(request('ord_status') === $kode)>{{ $info[0] }}</option>
+            <a href="{{ route('admin.dashboard', array_filter(['ord_status' => $kode, 'ord_tanggal' => request('ord_tanggal')])) }}#katalog"
+               class="shrink-0 rounded-full px-4 py-2 text-xs font-bold uppercase transition-colors {{ request('ord_status') === $kode ? 'bg-ink text-snow' : 'bg-snow hover:bg-ink/5' }}">
+                {{ $info[0] }} <span class="opacity-60">{{ $orderCounts[$kode] ?? 0 }}</span>
+            </a>
         @endforeach
-    </select>
-    <x-date-picker name="ord_tanggal" :value="request('ord_tanggal', '')" :auto-submit="true" :rounded-full="true" />
-    @if (request()->filled('ord_status') || request()->filled('ord_tanggal'))
-        <a href="{{ route('admin.dashboard') }}#katalog" class="text-xs font-bold text-mute hover:text-ink">Reset</a>
-    @endif
-</form>
+    </div>
+</div>
 
 <div class="mt-4 {{ $wrap }}">
     <table class="w-full whitespace-nowrap text-left text-sm">

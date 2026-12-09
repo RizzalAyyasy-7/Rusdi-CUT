@@ -1,4 +1,5 @@
 @php
+    $categories = \App\Models\Categorie::orderBy('name')->get();
     $pesananSaya = \App\Models\Order::with('items')
         ->where('user_id', auth()->id())
         ->latest()
@@ -18,17 +19,32 @@
         <p class="mt-4 max-w-xl text-sm text-mute">Pilih produk perawatan, lalu checkout. Pembayaran dilakukan di kasir dan riwayat pesanan produk tampil di bawah.</p>
     </div>
 
-    <form id="k-form" method="POST" action="{{ route('katalog.checkout') }}" class="mt-10">
+    <form id="k-form" method="POST" action="{{ route('katalog.checkout') }}" class="mt-8">
         @csrf
         <div id="k-inputs"></div>
+
+        @if ($categories->isNotEmpty() && $products->isNotEmpty())
+            <div class="no-scrollbar mb-6 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Filter kategori produk">
+                <button type="button" role="tab" data-k-filter="all" aria-selected="true"
+                        class="k-kat-btn shrink-0 rounded-full bg-ink px-4 py-2 text-sm font-bold uppercase text-snow transition-colors">
+                    Semua
+                </button>
+                @foreach ($categories as $cat)
+                    <button type="button" role="tab" data-k-filter="{{ $cat->id }}" aria-selected="false"
+                            class="k-kat-btn shrink-0 rounded-full bg-snow px-4 py-2 text-sm font-bold uppercase transition-colors hover:bg-ink/5">
+                        {{ $cat->name }}
+                    </button>
+                @endforeach
+            </div>
+        @endif
 
         @if ($products->isEmpty())
             <p class="text-sm text-mute">Belum ada produk.</p>
         @else
-            <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div id="k-grid" class="grid grid-cols-2 gap-4 md:grid-cols-4">
                 @foreach ($products as $p)
                     <div class="k-card overflow-hidden rounded-2xl bg-snow transition-shadow {{ $p->stock > 0 ? '' : 'opacity-60' }}"
-                         data-id="{{ $p->id }}" data-nama="{{ $p->name }}" data-harga="{{ $p->price }}" data-stok="{{ $p->stock }}">
+                         data-id="{{ $p->id }}" data-kategori="{{ $p->categorie_id ?? '' }}" data-nama="{{ $p->name }}" data-harga="{{ $p->price }}" data-stok="{{ $p->stock }}">
                         <img src="{{ $p->imageUrl() }}" alt="{{ $p->name }}" class="aspect-square w-full object-cover">
                         <div class="p-4">
                             <p class="font-black uppercase leading-tight">{{ $p->name }}</p>
@@ -40,7 +56,6 @@
                             @if ($p->stock <= 0)
                                 <span class="mt-2 inline-block rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold uppercase text-snow">Habis</span>
                             @else
-                                <p class="mt-1 text-xs text-mute">Stok: {{ $p->stock }}</p>
                                 <div class="mt-3 flex items-center justify-between rounded-full bg-paper p-1">
                                     <button type="button" class="k-kurang grid h-8 w-8 place-items-center rounded-full bg-snow font-black" aria-label="Kurangi {{ $p->name }}">-</button>
                                     <span class="k-qty text-sm font-black">0</span>
@@ -51,6 +66,7 @@
                     </div>
                 @endforeach
             </div>
+            <p id="k-kat-empty" class="hidden rounded-2xl bg-snow p-10 text-center text-sm text-mute">Belum ada produk di kategori ini.</p>
         @endif
 
         <div class="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-ink p-6 text-snow">
@@ -228,6 +244,23 @@
         $('k-konfirmasi').textContent = 'Konfirmasi pesanan';
         tutup();
     });
+
+    document.querySelectorAll('.k-kat-btn').forEach(btn => btn.addEventListener('click', () => {
+        const f = btn.dataset.kFilter;
+        document.querySelectorAll('.k-kat-btn').forEach(t => {
+            const on = t === btn;
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            t.className = 'k-kat-btn shrink-0 rounded-full px-4 py-2 text-sm font-bold uppercase transition-colors ' + (on ? 'bg-ink text-snow' : 'bg-snow hover:bg-ink/5');
+        });
+        let visible = 0;
+        document.querySelectorAll('.k-card').forEach(card => {
+            const show = f === 'all' || card.dataset.kategori === f;
+            card.classList.toggle('hidden', !show);
+            if (show) visible++;
+        });
+        const empty = $('k-kat-empty');
+        if (empty) empty.classList.toggle('hidden', visible > 0);
+    }));
 
     render();
 })();

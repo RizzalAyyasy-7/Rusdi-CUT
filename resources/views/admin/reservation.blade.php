@@ -18,29 +18,28 @@
 @if (session('pesan_reservasi'))<div class="{{ $ok }}">{{ session('pesan_reservasi') }}</div>@endif
 @if (session('error_reservasi'))<div class="mt-6 rounded-2xl bg-red-100 px-4 py-3 text-sm font-semibold text-red-700">{{ session('error_reservasi') }}</div>@endif
 
-<div class="mt-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-    <div class="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+<div class="mt-6 flex flex-wrap items-center gap-3">
+    <label class="relative w-full sm:w-64">
+        <span class="sr-only">Cari reservasi</span>
+        <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mute"><i data-lucide="search" class="h-4 w-4"></i></span>
+        <input type="search" id="res-cari" placeholder="Cari kode, pelanggan, barber..." class="field !w-full !rounded-full !pl-10">
+    </label>
+
+    <form method="GET" action="{{ route('admin.dashboard') }}#reservasi" class="flex items-center gap-2">
+        @if (request('res_status'))<input type="hidden" name="res_status" value="{{ request('res_status') }}">@endif
+        <x-date-picker name="res_tanggal" :value="request('res_tanggal', '')" :auto-submit="true" :rounded-full="true" />
+        @if (request()->filled('res_status') || request()->filled('res_tanggal'))
+            <a href="{{ route('admin.dashboard') }}#reservasi" class="text-xs font-bold text-mute hover:text-ink">Reset</a>
+        @endif
+    </form>
+
+    <div class="flex flex-wrap items-center gap-2">
         @foreach (['' => ['Semua', $totalSemua], 'pending' => ['Menunggu', $counts['pending'] ?? 0], 'confirmed' => ['Dikonfirmasi', $counts['confirmed'] ?? 0], 'done' => ['Selesai', $counts['done'] ?? 0], 'cancelled' => ['Dibatalkan', $counts['cancelled'] ?? 0]] as $kode => [$label, $jml])
             <a href="{{ route('admin.dashboard', array_filter(['res_status' => $kode ?: null, 'res_tanggal' => request('res_tanggal')])) }}#reservasi"
                class="shrink-0 rounded-full px-4 py-2 text-xs font-bold uppercase transition-colors {{ request('res_status', '') === $kode ? 'bg-ink text-snow' : 'bg-snow hover:bg-ink/5' }}">
                 {{ $label }} <span class="opacity-60">{{ $jml }}</span>
             </a>
         @endforeach
-    </div>
-
-    <div class="flex flex-wrap items-center gap-2">
-        <label class="relative">
-            <span class="sr-only">Cari reservasi</span>
-            <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mute"><i data-lucide="search" class="h-4 w-4"></i></span>
-            <input type="search" id="res-cari" placeholder="Cari kode, pelanggan, barber..." class="field !rounded-full !pl-10 sm:!w-64">
-        </label>
-        <form method="GET" action="{{ route('admin.dashboard') }}#reservasi" class="flex items-center gap-2">
-            @if (request('res_status'))<input type="hidden" name="res_status" value="{{ request('res_status') }}">@endif
-            <x-date-picker name="res_tanggal" :value="request('res_tanggal', '')" :auto-submit="true" :rounded-full="true" />
-            @if (request()->filled('res_status') || request()->filled('res_tanggal'))
-                <a href="{{ route('admin.dashboard') }}#reservasi" class="text-xs font-bold text-mute hover:text-ink">Reset</a>
-            @endif
-        </form>
     </div>
 </div>
 

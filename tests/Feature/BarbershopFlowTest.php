@@ -334,4 +334,30 @@ class BarbershopFlowTest extends TestCase
             ->assertOk()
             ->assertSee('Capster OffShift');
     }
+
+    public function test_admin_filters_and_user_catalog_categories_without_stock_label(): void
+    {
+        $cat = Categorie::create(['name' => 'Pomade Uji']);
+        Product::create([
+            'name' => 'Super Pomade',
+            'categorie_id' => $cat->id,
+            'price' => 80000,
+            'stock' => 7,
+            'is_active' => true,
+        ]);
+
+        $adminRes = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+        $adminRes->assertOk();
+        $adminRes->assertDontSee('name="ord_status"', false);
+        $adminRes->assertDontSee('id="kat-inline-box"', false);
+        $adminRes->assertSee('Pomade Uji');
+        $adminRes->assertSee('Tambah kategori');
+
+        $userRes = $this->actingAs($this->customer)->get(route('dashboard'));
+        $userRes->assertOk();
+        $userRes->assertSee('data-k-filter="' . $cat->id . '"', false);
+        $userRes->assertSee('Super Pomade');
+        $userRes->assertDontSee('Stok: 7');
+        $userRes->assertDontSee('stok 7');
+    }
 }
