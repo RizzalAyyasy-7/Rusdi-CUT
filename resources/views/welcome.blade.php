@@ -77,7 +77,7 @@
 
     <div class="grid gap-4 sm:grid-cols-3">
         @foreach ([
-            ['calendar-plus', 'Buat reservasi', 'Pilih barber, tanggal & jam', '#reservasi'],
+            ['calendar-plus', 'Buat reservasi', 'Pilih tanggal, jam & barber', '#reservasi'],
             ['history', 'Riwayat', 'Lihat semua kunjunganmu', '#riwayat'],
             ['shopping-bag', 'Produk', 'Pomade, oil & hair care', '#katalog'],
         ] as [$ic, $t, $d, $tab])

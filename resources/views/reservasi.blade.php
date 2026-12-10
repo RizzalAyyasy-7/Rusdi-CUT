@@ -3,8 +3,8 @@
     $hasServices = $services->isNotEmpty();
     $steps = [
         [1, 'Layanan', false],
-        [2, 'Barber', false],
-        [3, 'Jadwal', false],
+        [2, 'Jadwal', false],
+        [3, 'Barber', false],
         [4, 'Produk', true],
         [5, 'Ringkasan', false],
     ];
@@ -71,8 +71,9 @@
             @endif
         </div>
 
-        {{-- LANGKAH 2: BARBER --}}
-        <div data-step-panel="2" class="hidden rise">
+        {{-- LANGKAH 3: BARBER (hanya yang kosong di jadwal terpilih) --}}
+        <div data-step-panel="3" class="hidden rise">
+            <p id="r-barber-info" class="eyebrow mb-3 text-mute"></p>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 @forelse ($barbers as $b)
                     <button type="button"
@@ -92,13 +93,13 @@
                         </div>
                     </button>
                 @empty
-                    <p class="text-sm text-mute sm:col-span-3">Belum ada barber yang sedang on shift hari ini.</p>
+                    <p class="text-sm text-mute sm:col-span-3">Belum ada barber yang punya jadwal.</p>
                 @endforelse
             </div>
         </div>
 
-        {{-- LANGKAH 3: JADWAL --}}
-        <div data-step-panel="3" class="hidden rise">
+        {{-- LANGKAH 2: JADWAL --}}
+        <div data-step-panel="2" class="hidden rise">
             <p id="r-tgl-info" class="eyebrow mb-3 text-mute">Pilih tanggal</p>
             <div id="r-tgl-chip" class="no-scrollbar flex gap-2 overflow-x-auto pb-2"></div>
 
@@ -111,7 +112,7 @@
             </div>
             <p class="mt-4 flex items-center gap-2 text-sm text-mute">
                 <i data-lucide="info" class="h-4 w-4 shrink-0"></i>
-                Jam yang dicoret sudah dipesan pelanggan lain atau sudah lewat.
+                Jam yang dicoret sudah penuh atau sudah lewat. Barber yang tersedia kamu pilih di langkah berikutnya.
             </p>
         </div>
 
@@ -165,12 +166,12 @@
                     <span id="r-rev-layanan" class="text-right font-bold">—</span>
                 </div>
                 <div class="flex justify-between gap-4 border-t border-ink/10 pt-5">
-                    <span class="eyebrow text-mute">Barber</span>
-                    <span id="r-rev-barber" class="text-right font-bold">—</span>
-                </div>
-                <div class="flex justify-between gap-4 border-t border-ink/10 pt-5">
                     <span class="eyebrow text-mute">Jadwal</span>
                     <span id="r-rev-jadwal" class="text-right font-bold">—</span>
+                </div>
+                <div class="flex justify-between gap-4 border-t border-ink/10 pt-5">
+                    <span class="eyebrow text-mute">Barber</span>
+                    <span id="r-rev-barber" class="text-right font-bold">—</span>
                 </div>
                 <div class="flex justify-between gap-4 border-t border-ink/10 pt-5">
                     <span class="eyebrow text-mute">Produk</span>
@@ -213,43 +214,39 @@
         </div>
     </div>
 
-    {{-- SIDEBAR RINGKASAN (STICKY DI KANAN) --}}
-    <aside class="flex flex-col gap-5 self-start rounded-3xl bg-ink p-6 text-snow md:sticky md:top-8">
-        <p class="eyebrow text-flame">Ringkasan</p>
-        <dl class="flex flex-col gap-4 text-sm">
-            <div>
-                <dt class="text-snow/50">Layanan</dt>
-                <dd id="r-sum-layanan" class="text-base font-bold">—</dd>
-            </div>
-            <div class="flex items-center gap-3">
-                <img id="r-sum-foto" src="" alt="" class="hidden h-10 w-10 rounded-full bg-snow/10 object-cover object-top">
-                <span id="r-sum-placeholder" class="h-10 w-10 rounded-full bg-snow/10"></span>
-                <div>
-                    <dt class="text-snow/50">Barber</dt>
-                    <dd id="r-sum-barber" class="text-base font-bold">—</dd>
+    <style>@media (min-width: 768px) { .r-aside { margin-top: 8.25rem; } }</style>
+    {{-- RINGKASAN (STICKY DI KANAN) --}}
+    <aside class="flex flex-col gap-6 self-start rounded-3xl bg-ink p-6 text-snow md:sticky md:top-8 r-aside">
+        <h2 class="display text-2xl">Ringkasan</h2>
+        <dl class="flex flex-col">
+            @foreach ([['layanan', 'Layanan', 'sparkles'], ['jadwal', 'Jadwal', 'calendar-days'], ['barber', 'Barber', 'scissors']] as [$k, $l, $ic])
+                <div class="flex items-center gap-3 border-t border-snow/10 py-4">
+                    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-snow/10 text-flame">
+                        <i data-lucide="{{ $ic }}" class="h-4 w-4"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <dt class="text-xs text-snow/50">{{ $l }}</dt>
+                        <dd id="r-sum-{{ $k }}" class="truncate font-bold text-snow/40">Belum dipilih</dd>
+                    </div>
                 </div>
-            </div>
-            <div>
-                <dt class="text-snow/50">Jadwal</dt>
-                <dd id="r-sum-jadwal" class="text-base font-bold">—</dd>
-            </div>
-            <div id="r-sum-produk-wrap" class="hidden">
-                <dt class="text-snow/50">Produk</dt>
-                <div id="r-sum-produk" class="mt-1 space-y-1"></div>
+            @endforeach
+            <div id="r-sum-produk-wrap" class="hidden border-t border-snow/10 py-4">
+                <dt class="text-xs text-snow/50">Produk</dt>
+                <div id="r-sum-produk" class="mt-2 space-y-1 text-sm"></div>
             </div>
         </dl>
-        <div class="flex items-end justify-between border-t border-snow/15 pt-5">
-            <span class="eyebrow text-snow/60">Total</span>
+        <div class="flex items-end justify-between border-t border-snow/10 pt-5">
+            <span class="text-sm text-snow/60">Total</span>
             <span id="r-sum-total" class="display text-3xl">Rp 0</span>
         </div>
-        <p class="text-xs leading-relaxed text-snow/50">Pembayaran dilakukan di kasir setelah layanan.</p>
+        <p class="text-xs leading-relaxed text-snow/50">Bayar di kasir setelah layanan.</p>
     </aside>
 </form>
 
 @push('scripts')
 <script>
 (() => {
-    const jadwal = @json($jadwal), urlSlots = @json(route('reservasi.slots')), $ = id => document.getElementById(id);
+    const tanggalTersedia = @json($tanggalTersedia), urlTersedia = @json(route('reservasi.tersedia')), $ = id => document.getElementById(id);
     const form = $('form-reservasi');
     const hasServices = form.dataset.hasServices === '1';
     const SLOT = 'rounded-xl bg-snow py-3 text-sm font-bold hover:bg-ink hover:text-snow transition-colors',
@@ -257,13 +254,13 @@
           PENUH = 'rounded-xl bg-snow/50 py-3 text-sm text-mute/60 line-through cursor-not-allowed';
     const HEADINGS = {
         1: ['Pilih', 'Layanan.'],
-        2: ['Pilih', 'Barbermu.'],
-        3: ['Atur', 'Jadwal.'],
+        2: ['Atur', 'Jadwal.'],
+        3: ['Pilih', 'Barbermu.'],
         4: ['Tambah', 'Produk?'],
         5: ['Cek', 'Ringkasan.'],
     };
 
-    let step = 1, namaLayanan = '', durasiLayanan = 0, hargaLayanan = 0, namaBarber = '', spesialisasiBarber = '', permintaan = 0;
+    let barberPerJam = {}, step = 1, namaLayanan = '', durasiLayanan = 0, hargaLayanan = 0, namaBarber = '', spesialisasiBarber = '', permintaan = 0;
     const produkDipilih = new Map();
     const rupiah = n => 'Rp ' + new Intl.NumberFormat('id-ID').format(Number(n) || 0);
     const tglPanjang = t => new Date(t + 'T00:00:00Z').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -276,8 +273,8 @@
 
     function canProceed() {
         if (step === 1) return !hasServices || Boolean($('r-service').value);
-        if (step === 2) return Boolean($('r-barber').value);
-        if (step === 3) return Boolean($('r-tanggal').value && $('r-jam').value);
+        if (step === 2) return Boolean($('r-tanggal').value && $('r-jam').value);
+        if (step === 3) return Boolean($('r-barber').value);
         return true;
     }
 
@@ -323,15 +320,21 @@
 
     function goStep(n) {
         step = Math.max(1, Math.min(5, n));
+        if (step === 3) filterBarber();
         updateWizardUI();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function ringkasan() {
         const tgl = $('r-tanggal').value, jam = $('r-jam').value;
-        $('r-sum-layanan').textContent = namaLayanan || '—';
-        $('r-sum-barber').textContent = namaBarber || '—';
-        $('r-sum-jadwal').textContent = tgl ? tglPendek(tgl) + (jam ? ' · ' + jam : '') : '—';
+        const isiSum = (id, teks) => {
+            const el = $(id);
+            el.textContent = teks || 'Belum dipilih';
+            el.classList.toggle('text-snow/40', !teks);
+        };
+        isiSum('r-sum-layanan', namaLayanan);
+        isiSum('r-sum-barber', namaBarber);
+        isiSum('r-sum-jadwal', tgl ? tglPendek(tgl) + (jam ? ' · ' + jam + ' WIB' : '') : '');
 
         $('r-rev-layanan').textContent = namaLayanan ? (namaLayanan + ' · ' + durasiLayanan + ' menit') : '—';
         $('r-rev-barber').textContent = namaBarber ? (namaBarber + (spesialisasiBarber ? ' — ' + spesialisasiBarber : '')) : '—';
@@ -357,18 +360,43 @@
         updateWizardUI();
     }
 
+    function resetBarber() {
+        $('r-barber').value = ''; namaBarber = ''; spesialisasiBarber = '';
+        document.querySelectorAll('.pilih-barber').forEach(x => {
+            x.setAttribute('aria-pressed', 'false');
+            x.classList.remove('border-flame'); x.classList.add('border-transparent');
+            x.querySelector('.barber-foto').classList.add('grayscale');
+        });
+    }
+
+    function filterBarber() {
+        const jam = $('r-jam').value, tgl = $('r-tanggal').value;
+        const ids = (barberPerJam[jam] || []).map(String);
+        let jumlah = 0;
+        document.querySelectorAll('.pilih-barber').forEach(x => {
+            const ada = ids.includes(x.dataset.id);
+            x.classList.toggle('hidden', !ada);
+            if (ada) jumlah++;
+        });
+        if ($('r-barber').value && !ids.includes($('r-barber').value)) resetBarber();
+        $('r-barber-info').textContent = jam
+            ? (jumlah ? jumlah + ' barber tersedia · ' + tglPendek(tgl) + ' · ' + jam + ' WIB' : 'Tidak ada barber tersedia di jam ini. Kembali dan pilih jam lain.')
+            : 'Pilih jadwal dulu.';
+        updateWizardUI();
+    }
+
     function pilihJam(jam) {
         $('r-jam').value = jam; $('r-jam-info').textContent = 'Jam: ' + jam + ' WIB';
         $('r-slots').querySelectorAll('button').forEach(b => { if (!b.disabled) b.className = b.dataset.jam === jam ? PILIH : SLOT; });
-        ringkasan();
+        filterBarber(); ringkasan();
     }
 
     function tampilSlot(daftar) {
-        if (!daftar.length) return pesanSlot('Barber ini tidak punya jadwal di tanggal tersebut.');
+        if (!daftar.length) return pesanSlot('Belum ada jadwal barber di tanggal tersebut.');
         $('r-slots').replaceChildren(...daftar.map(s => {
             const b = document.createElement('button'); b.type = 'button'; b.textContent = s.time; b.dataset.jam = s.time;
             if (s.available) { b.className = SLOT; b.addEventListener('click', () => pilihJam(s.time)); }
-            else { b.disabled = true; b.title = 'Sudah dipesan'; b.className = PENUH; }
+            else { b.disabled = true; b.title = 'Penuh'; b.className = PENUH; }
             return b;
         }));
     }
@@ -384,25 +412,23 @@
     }
 
     async function muatSlot() {
-        $('r-jam').value = ''; $('r-jam-info').textContent = ''; syncChips(); ringkasan();
-        const barber = $('r-barber').value, tanggal = $('r-tanggal').value;
-        if (!barber) return pesanSlot('Pilih barber dulu.');
+        $('r-jam').value = ''; $('r-jam-info').textContent = ''; barberPerJam = {}; resetBarber(); syncChips(); ringkasan();
+        const tanggal = $('r-tanggal').value;
         if (!tanggal) return pesanSlot('Pilih tanggal dulu.');
         const id = ++permintaan; pesanSlot('Memuat jam...');
         try {
-            const res = await fetch(urlSlots + '?barber_id=' + encodeURIComponent(barber) + '&date=' + encodeURIComponent(tanggal), { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+            const res = await fetch(urlTersedia + '?date=' + encodeURIComponent(tanggal), { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
             if (!res.ok) throw new Error('gagal');
-            const data = await res.json(); if (id === permintaan) tampilSlot(data);
+            const data = await res.json();
+            if (id !== permintaan) return;
+            data.forEach(s => { barberPerJam[s.time] = s.barbers; });
+            tampilSlot(data);
         } catch (e) { if (id === permintaan) pesanSlot('Gagal memuat jam, coba lagi.'); }
     }
 
-    function tampilTanggal(idBarber) {
-        const daftar = jadwal[idBarber] || [];
-        if (!daftar.includes($('r-tanggal').value)) {
-            $('r-tanggal').value = '';
-        }
-        $('r-tgl-info').textContent = daftar.length ? 'Pilih tanggal' : 'Barber ini belum punya jadwal mendatang.';
-        $('r-tgl-chip').replaceChildren(...daftar.map(t => {
+    function tampilTanggal() {
+        $('r-tgl-info').textContent = tanggalTersedia.length ? 'Pilih tanggal' : 'Belum ada jadwal barber yang tersedia.';
+        $('r-tgl-chip').replaceChildren(...tanggalTersedia.map(t => {
             const b = document.createElement('button'); b.type = 'button'; b.dataset.tgl = t;
             b.className = 'shrink-0 w-20 rounded-2xl bg-snow py-3 text-center transition-colors hover:bg-ink/5';
             b.innerHTML = `<span data-w class="block eyebrow text-mute">${hariChip(t)}</span><span class="block display mt-1 text-3xl">${tglAngka(t)}</span><span class="mt-1 block text-xs">${blnChip(t)}</span>`;
@@ -442,8 +468,7 @@
         $('r-barber').value = btn.dataset.id;
         namaBarber = btn.dataset.nama;
         spesialisasiBarber = btn.dataset.spesialisasi || '';
-        $('r-sum-foto').src = btn.dataset.foto; $('r-sum-foto').classList.remove('hidden'); $('r-sum-placeholder').classList.add('hidden');
-        tampilTanggal(btn.dataset.id); muatSlot();
+        ringkasan();
     }));
 
     function perbaruiProduk() {
@@ -487,6 +512,7 @@
         $('r-submit-text').textContent = 'Konfirmasi reservasi';
     });
 
+    tampilTanggal();
     ringkasan();
 })();
 </script>

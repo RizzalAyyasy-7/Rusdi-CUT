@@ -31,25 +31,26 @@ class ReservasiPelangganController extends Controller
     {
         $hariIni = Carbon::now(self::ZONA)->toDateString();
 
+        $barbers = Barber::active()
+            ->whereHas('schedules', fn ($q) => $q
+                ->whereDate('schedule_date', '>=', $hariIni)
+                ->where('is_active', true))
+            ->orderBy('id')
+            ->get();
+
         $jadwal = BarberSchedule::where('is_active', true)
             ->whereDate('schedule_date', '>=', $hariIni)
+            ->whereIn('barber_id', $barbers->pluck('id'))
             ->orderBy('schedule_date')
-            ->get()
-            ->groupBy('barber_id')
-            ->map(fn ($daftar) => $daftar->map(fn ($j) => $j->schedule_date->toDateString())->values());
+            ->get();
 
         return view('dashboard', [
-            'services' => Service::where('is_active', true)->orderBy('id')->get(),
-            'barbers'  => Barber::active()
-                ->whereHas('schedules', fn ($q) => $q
-                    ->whereDate('schedule_date', $hariIni)
-                    ->where('is_active', true))
-                ->orderBy('id')
-                ->get(),
-            'jadwal'   => $jadwal,
-            'hariIni'  => $hariIni,
-            'products' => Product::where('is_active', true)->orderBy('name')->get(),
-            'riwayat'  => Reservasi::with(['barber', 'products', 'service'])
+            'services'        => Service::where('is_active', true)->orderBy('id')->get(),
+            'barbers'         => $barbers,
+            'tanggalTersedia' => $jadwal->map(fn ($j) => $j->schedule_date->toDateString())->unique()->values(),
+            'hariIni'         => $hariIni,
+            'products'        => Product::where('is_active', true)->orderBy('name')->get(),
+            'riwayat'         => Reservasi::with(['barber', 'products', 'service'])
                 ->where('user_id', Auth::id())
                 ->orderByDesc('reservation_date')
                 ->orderByDesc('time_slot')
@@ -67,12 +68,48 @@ class ReservasiPelangganController extends Controller
         return response()->json($this->daftarSlot((int) $data['barber_id'], $data['date']));
     }
 
+    /**
+     * Daftar jam pada satu tanggal beserta barber yang masih kosong di tiap jam.
+     */
+    public function tersedia(Request $request)
+    {
+        $data = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d'],
+        ]);
+
+        $perJam = [];
+
+        Barber::active()
+            ->whereHas('schedules', fn ($q) => $q
+                ->whereDate('schedule_date', $data['date'])
+                ->where('is_active', true))
+            ->orderBy('id')
+            ->get()
+            ->each(function (Barber $barber) use ($data, &$perJam) {
+                foreach ($this->daftarSlot($barber->id, $data['date']) as $slot) {
+                    $perJam[$slot['time']] ??= [];
+
+                    if ($slot['available']) {
+                        $perJam[$slot['time']][] = $barber->id;
+                    }
+                }
+            });
+
+        ksort($perJam);
+
+        return response()->json(collect($perJam)->map(fn ($ids, $jam) => [
+            'time'      => $jam,
+            'available' => count($ids) > 0,
+            'barbers'   => $ids,
+        ])->values());
+    }
+
     public function konfirmasi(Request $request)
     {
         $data = $this->pilihan($request);
 
         if (! $data) {
-            return $this->ke('reservasi', error: 'Pilih barber, tanggal, dan jam dulu.');
+            return $this->ke('reservasi', error: 'Pilih tanggal, jam, dan barber dulu.');
         }
 
         if (! $this->slotTersedia((int) $data['barber_id'], $data['reservation_date'], $data['time_slot'])) {
@@ -96,7 +133,7 @@ class ReservasiPelangganController extends Controller
         $data = $this->pilihan($request);
 
         if (! $data) {
-            return $this->ke('reservasi', error: 'Pilih barber, tanggal, dan jam dulu.');
+            return $this->ke('reservasi', error: 'Pilih tanggal, jam, dan barber dulu.');
         }
 
         $pilihanProduk = $this->pilihanProduk($request);

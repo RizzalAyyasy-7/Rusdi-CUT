@@ -76,6 +76,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/reservasi/slots', [ReservasiPelangganController::class, 'slots'])
         ->name('reservasi.slots');
 
+    Route::get('/reservasi/tersedia', [ReservasiPelangganController::class, 'tersedia'])
+        ->name('reservasi.tersedia');
+
     Route::post('/reservasi', [ReservasiPelangganController::class, 'store'])
         ->name('reservasi.store');
 

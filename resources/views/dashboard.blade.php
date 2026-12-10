@@ -113,26 +113,7 @@
         </article>
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-3">
-        @foreach ([
-            ['calendar-plus', 'Buat reservasi', 'Pilih barber, tanggal & jam', '#reservasi'],
-            ['history', 'Riwayat', 'Lihat semua kunjunganmu', '#riwayat'],
-            ['shopping-bag', 'Produk', 'Pomade, oil & hair care', '#katalog'],
-        ] as [$ic, $t, $d, $href])
-            <a href="{{ $href }}" class="group flex items-center justify-between gap-4 rounded-2xl bg-snow p-5 text-left transition-colors hover:bg-ink hover:text-snow">
-                <span class="flex items-center gap-4">
-                    <span class="grid h-11 w-11 place-items-center rounded-full bg-paper text-ink transition-colors group-hover:bg-flame group-hover:text-snow">
-                        <i data-lucide="{{ $ic }}" class="h-5 w-5"></i>
-                    </span>
-                    <span>
-                        <span class="block font-bold uppercase">{{ $t }}</span>
-                        <span class="block text-sm opacity-70">{{ $d }}</span>
-                    </span>
-                </span>
-                <i data-lucide="arrow-up-right" class="h-5 w-5 shrink-0 transition-transform group-hover:rotate-45"></i>
-            </a>
-        @endforeach
-    </div>
+    
 
     @if ($products->isNotEmpty())
         <div>
