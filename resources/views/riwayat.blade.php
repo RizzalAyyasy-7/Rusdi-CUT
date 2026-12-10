@@ -8,13 +8,24 @@
         'cancelled' => 'bg-ink/10 text-mute line-through',
     ];
     $biayaLayanan = \App\Models\Service::where('is_active', true)->orderBy('id')->value('price') ?? 0;
+
+    $pesananSaya = \App\Models\Order::with('items')
+        ->where('user_id', auth()->id())
+        ->latest()
+        ->get();
+    $labelPesanan = \App\Http\Controllers\OrderController::STATUS;
+    $badgePesanan = [
+        'pending'   => 'border border-flame text-flame',
+        'done'      => 'bg-flame text-snow',
+        'cancelled' => 'bg-ink/10 text-mute line-through',
+    ];
 @endphp
 
 <section id="tab-riwayat" class="panel hidden">
     <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div>
-            <p class="eyebrow text-flame">Riwayat</p>
-            <h1 class="display mt-2 text-balance text-4xl md:text-6xl">Riwayat<br><span class="text-flame">&rarr;</span> Reservasi.</h1>
+            <p class="eyebrow text-mute">Semua kunjunganmu</p>
+            <h1 class="display mt-2 text-4xl md:text-5xl">Riwayat <span class="text-flame">reservasi.</span></h1>
         </div>
         <x-pill :href="route('dashboard') . '#reservasi'" variant="flame">Reservasi baru</x-pill>
     </div>
@@ -74,6 +85,48 @@
             <li class="rounded-2xl bg-snow p-10 text-center text-mute">Belum ada riwayat reservasi.</li>
         @endforelse
     </ul>
+
+    {{-- PESANAN PRODUK SAYA --}}
+    <div class="mt-14">
+        <h2 class="display text-2xl md:text-3xl">Pesanan <span class="text-flame">produk saya.</span></h2>
+        <ul class="mt-4 flex flex-col gap-3">
+            @forelse ($pesananSaya as $o)
+                @php $batalOrd = $o->status === 'cancelled'; @endphp
+                <li class="grid grid-cols-[auto_1fr] items-center gap-4 rounded-2xl bg-snow p-4 md:grid-cols-[auto_1fr_auto_auto] md:gap-6 md:p-5">
+                    <div class="w-16 rounded-xl py-2 text-center md:w-20 {{ $batalOrd ? 'bg-paper text-mute' : 'bg-ink text-snow' }}">
+                        <span class="display block text-3xl">{{ $o->created_at?->format('d') }}</span>
+                        <span class="eyebrow block {{ $batalOrd ? '' : 'text-flame' }}">{{ $o->created_at?->locale('id')->translatedFormat('M') }}</span>
+                    </div>
+
+                    <div class="min-w-0">
+                        <p class="eyebrow text-mute">#ORD-{{ str_pad($o->id, 3, '0', STR_PAD_LEFT) }} · {{ $o->created_at?->format('H:i') }} WIB</p>
+                        <h3 class="mt-1 font-black uppercase {{ $batalOrd ? 'text-mute' : '' }}">
+                            {{ $o->items->map(fn ($it) => $it->product_name . ' ×' . $it->quantity)->implode(', ') }}
+                        </h3>
+                        <p class="mt-1 text-sm text-mute">Bayar di kasir</p>
+                    </div>
+
+                    <div class="col-span-2 flex items-center justify-between gap-2 md:col-span-1 md:flex-col md:items-end">
+                        <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide {{ $badgePesanan[$o->status] ?? 'bg-ink/10 text-ink' }}">
+                            {{ $labelPesanan[$o->status][0] ?? $o->status }}
+                        </span>
+                        <span class="font-bold">Rp {{ number_format($o->total, 0, ',', '.') }}</span>
+                    </div>
+
+                    <div class="col-span-2 flex justify-end gap-2 md:col-span-1">
+                        @if ($o->status === 'pending')
+                            <form method="POST" action="{{ route('katalog.batal', $o) }}" onsubmit="return confirm('Yakin batalkan pesanan ini?')">
+                                @csrf @method('PATCH')
+                                <button type="submit" class="rounded-full border border-ink/20 px-4 py-2 text-xs font-bold uppercase transition-colors hover:border-flame hover:text-flame">Batalkan</button>
+                            </form>
+                        @endif
+                    </div>
+                </li>
+            @empty
+                <li class="rounded-2xl bg-snow p-10 text-center text-mute">Belum ada pesanan produk.</li>
+            @endforelse
+        </ul>
+    </div>
 </section>
 
 @push('scripts')

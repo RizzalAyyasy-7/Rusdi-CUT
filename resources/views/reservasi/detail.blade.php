@@ -24,7 +24,7 @@
         <p class="eyebrow">{{ $mode === 'detail' ? 'Detail reservasi' : 'Konfirmasi reservasi' }}</p>
     </div>
 
-    <h1 class="display text-5xl md:text-7xl">
+    <h1 class="display text-4xl md:text-5xl">
         {{ $mode === 'detail' ? 'Tiket' : 'Konfirmasi' }}<br><span class="text-flame">&rarr; reservasi.</span>
     </h1>
 

@@ -14,22 +14,49 @@
         'pending'   => 'border border-flame text-flame',
         'confirmed' => 'bg-snow text-ink',
     ];
+    $badge = [
+        'pending'   => 'border border-flame text-flame',
+        'confirmed' => 'bg-ink text-snow',
+        'done'      => 'bg-flame text-snow',
+        'rejected'  => 'bg-ink/10 text-mute line-through',
+        'cancelled' => 'bg-ink/10 text-mute line-through',
+    ];
+    $menungguCount = $riwayat->where('status', 'pending')->count();
+    $pesananAktif = \App\Models\Order::where('user_id', auth()->id())->where('status', 'pending')->count();
+    $kartu = [
+        ['Kunjungan selesai', str_pad($selesaiCount, 2, '0', STR_PAD_LEFT), 'scissors', 'bg-ink text-snow'],
+        ['Menunggu konfirmasi', str_pad($menungguCount, 2, '0', STR_PAD_LEFT), 'clock', 'bg-flame text-snow'],
+        ['Total reservasi', str_pad($riwayat->count(), 2, '0', STR_PAD_LEFT), 'calendar-check', 'bg-snow'],
+        ['Pesanan produk aktif', str_pad($pesananAktif, 2, '0', STR_PAD_LEFT), 'shopping-bag', 'bg-snow'],
+    ];
 @endphp
 
 @section('page')
-<section id="tab-about" class="panel rise flex flex-col gap-8">
-    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+<section id="tab-about" class="panel rise flex flex-col gap-6">
+    <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-            <p class="eyebrow text-mute">Dashboard pelanggan</p>
-            <h1 class="display mt-2 text-5xl md:text-7xl">Halo,<br><span class="text-flame">{{ $namaDepan }}.</span></h1>
+            <p class="eyebrow text-mute">{{ \Illuminate\Support\Carbon::now('Asia/Jakarta')->locale('id')->translatedFormat('l, d F Y') }}</p>
+            <h1 class="display mt-2 text-4xl md:text-5xl">Halo, <span class="text-flame">{{ $namaDepan }}.</span></h1>
         </div>
         <x-pill :href="route('dashboard') . '#reservasi'" variant="flame">Reservasi baru</x-pill>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-3">
-        <article class="flex flex-col gap-8 rounded-3xl bg-ink p-6 text-snow md:col-span-2 md:p-8">
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        @foreach ($kartu as [$l, $v, $i, $c])
+            <article class="flex flex-col gap-6 rounded-2xl {{ $c }} p-5">
+                <div class="flex items-start justify-between gap-2">
+                    <p class="eyebrow opacity-80">{{ $l }}</p>
+                    <i data-lucide="{{ $i }}" class="h-5 w-5 shrink-0 opacity-80"></i>
+                </div>
+                <p class="display text-5xl">{{ $v }}</p>
+            </article>
+        @endforeach
+    </div>
+
+    <div class="grid gap-4 lg:grid-cols-3">
+        <article class="flex min-w-0 flex-col gap-8 rounded-2xl bg-ink p-5 text-snow md:p-6 lg:col-span-2">
             <div class="flex items-start justify-between gap-4">
-                <p class="eyebrow text-flame">Reservasi berikutnya</p>
+                <h2 class="display text-2xl">Reservasi berikutnya</h2>
                 @if ($upcoming)
                     <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide {{ $statusDark[$upcoming->status] ?? 'bg-snow text-ink' }}">
                         {{ $statusLabel[$upcoming->status][0] ?? $upcoming->status }}
@@ -61,10 +88,28 @@
             @endif
         </article>
 
-        <article class="flex flex-col justify-between gap-6 rounded-3xl bg-flame p-6 text-snow md:p-8">
-            <p class="eyebrow">Kunjungan selesai</p>
-            <p class="display text-7xl">{{ str_pad($selesaiCount, 2, '0', STR_PAD_LEFT) }}</p>
-            <p class="text-sm leading-relaxed">Total sesi grooming selesai bersama capster Rusdi Cut.</p>
+        <article class="min-w-0 rounded-2xl bg-snow p-5 md:p-6">
+            <div class="mb-2 flex items-center justify-between">
+                <h2 class="display text-2xl">Terakhir</h2>
+                <a href="#riwayat" class="eyebrow hover:text-flame">Semua &rarr;</a>
+            </div>
+            <ul>
+                @forelse ($riwayat->take(4) as $r)
+                    <li class="flex items-center gap-3 border-t border-ink/10 py-3">
+                        <span class="display w-12 shrink-0 text-lg leading-none">
+                            {{ \Illuminate\Support\Carbon::parse($r->reservation_date)->format('d') }}
+                            <span class="eyebrow block text-flame">{{ \Illuminate\Support\Carbon::parse($r->reservation_date)->locale('id')->translatedFormat('M') }}</span>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate font-bold">{{ $r->service->name ?? $r->barber->name ?? '-' }}</span>
+                            <span class="block truncate text-xs text-mute">{{ $r->barber->name ?? '-' }} &middot; {{ substr($r->time_slot, 0, 5) }}</span>
+                        </span>
+                        <span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide {{ $badge[$r->status] ?? 'bg-ink/10 text-ink' }}">{{ $statusLabel[$r->status][0] ?? $r->status }}</span>
+                    </li>
+                @empty
+                    <li class="border-t border-ink/10 py-6 text-sm text-mute">Belum ada reservasi. Buat yang pertama.</li>
+                @endforelse
+            </ul>
         </article>
     </div>
 
@@ -92,7 +137,7 @@
     @if ($products->isNotEmpty())
         <div>
             <div class="mb-5 flex items-end justify-between">
-                <h2 class="display text-balance text-3xl md:text-4xl">Rekomendasi<br><span class="text-flame">&rarr;</span> Untuk rambutmu.</h2>
+                <h2 class="display text-balance text-3xl md:text-4xl">Rekomendasi <span class="text-flame">produk.</span></h2>
                 <a href="#katalog" class="eyebrow hover:text-flame">Lihat semua</a>
             </div>
             <div class="grid grid-cols-2 gap-4 md:grid-cols-4">

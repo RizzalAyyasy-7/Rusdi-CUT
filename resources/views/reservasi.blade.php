@@ -24,7 +24,7 @@
         <div id="r-product-inputs" class="hidden"></div>
         <div class="rise">
             <p class="eyebrow text-mute">Langkah <span id="r-step-no">1</span> dari 5</p>
-            <h1 id="r-step-title" class="display mt-2 text-4xl md:text-6xl">
+            <h1 id="r-step-title" class="display mt-2 text-4xl md:text-5xl">
                 Pilih<br><span class="text-flame">&rarr;</span> Layanan.
             </h1>
         </div>
@@ -214,7 +214,7 @@
     </div>
 
     {{-- SIDEBAR RINGKASAN (STICKY DI KANAN) --}}
-    <aside class="flex flex-col gap-5 self-start rounded-3xl bg-ink p-6 text-snow md:sticky md:top-24">
+    <aside class="flex flex-col gap-5 self-start rounded-3xl bg-ink p-6 text-snow md:sticky md:top-8">
         <p class="eyebrow text-flame">Ringkasan</p>
         <dl class="flex flex-col gap-4 text-sm">
             <div>
