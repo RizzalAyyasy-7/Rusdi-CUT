@@ -67,7 +67,7 @@ class AuthController extends Controller
         }
 
         $roleId = (int) Auth::user()->role_id;
-            if (! in_array($roleId, [1, 2], true)) {
+            if (! in_array($roleId, [1,2], true)) {
             Auth::logout();
             return back()->withErrors(['username' => 'Akun tidak punya akses!']);
         }

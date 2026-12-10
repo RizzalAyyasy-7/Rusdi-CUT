@@ -7,7 +7,6 @@ use App\Models\BarberSchedule;
 use App\Models\Categorie;
 use App\Models\Order;
 use App\Models\Product;
-use App\Models\Reservasi;
 use App\Models\Role;
 use App\Models\Service;
 use App\Models\User;
@@ -109,53 +108,5 @@ class DatabaseSeeder extends Seeder
             fn ($item) => Product::firstOrCreate(['name' => $item['name']], $item)
         );
 
-        if (Reservasi::count() === 0 && $barbers->isNotEmpty()) {
-            $selesai = Reservasi::create([
-                'user_id' => $pelanggan->id,
-                'barber_id' => $barbers[0]->id,
-                'service_id' => $services[3]->id ?? $services->first()?->id,
-                'reservation_date' => $hariIni->copy()->subDays(2)->toDateString(),
-                'time_slot' => '14:00',
-                'status' => 'done',
-            ]);
-            if ($products->isNotEmpty()) {
-                $selesai->products()->attach($products[0]->id, [
-                    'quantity' => 1,
-                    'unit_price' => $products[0]->price,
-                ]);
-            }
-
-            Reservasi::create([
-                'user_id' => $pelanggan->id,
-                'barber_id' => $barbers[1]->id,
-                'service_id' => $services[1]->id ?? $services->first()?->id,
-                'reservation_date' => $hariIni->copy()->addDay()->toDateString(),
-                'time_slot' => '16:00',
-                'status' => 'confirmed',
-            ]);
-
-            Reservasi::create([
-                'user_id' => $pelanggan->id,
-                'barber_id' => $barbers[2]->id,
-                'service_id' => $services[0]->id ?? $services->first()?->id,
-                'reservation_date' => $hariIni->toDateString(),
-                'time_slot' => '19:00',
-                'status' => 'pending',
-            ]);
-        }
-
-        if (Order::count() === 0 && $products->count() >= 2) {
-            $order = Order::create([
-                'user_id' => $pelanggan->id,
-                'total' => (float) $products[1]->price,
-                'status' => 'pending',
-            ]);
-            $order->items()->create([
-                'product_id' => $products[1]->id,
-                'product_name' => $products[1]->name,
-                'quantity' => 1,
-                'unit_price' => $products[1]->price,
-            ]);
-        }
     }
 }

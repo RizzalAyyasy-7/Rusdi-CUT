@@ -126,5 +126,5 @@
     el.start_time.addEventListener('input', slot); el.end_time.addEventListener('input', slot);
     @if ($ada) m.showModal(); @endif
 })();
-</script>    
+</script>
 @endpush

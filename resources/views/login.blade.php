@@ -32,7 +32,7 @@
                 </label>
             </div>
 
-            <button type="submit" class="group mt-8 inline-flex w-full items-center justify-between rounded-full bg-ink py-1.5 pl-6 pr-1.5 font-bold uppercase tracking-wide text-snow transition-colors hover:bg-flame">
+            <button type="submit" class="group mt-8 inline-flex w-full itemslo-center justify-between rounded-full bg-ink py-1.5 pl-6 pr-1.5 font-bold uppercase tracking-wide text-snow transition-colors hover:bg-flame">
                 <span>Masuk</span>
                 <span class="grid h-10 w-10 place-items-center rounded-full bg-flame transition-colors group-hover:bg-ink"><i data-lucide="arrow-right" class="h-4 w-4"></i></span>
             </button>
