@@ -66,9 +66,9 @@ class DatabaseSeeder extends Seeder
         );
 
         $barberList = [
-            ['name' => 'Dimas Arya', 'specialization' => 'Fade Specialist', 'phone' => '081211002201', 'email' => 'dimas@rusdicut.id', 'status' => 'active'],
-            ['name' => 'Raka Pratama', 'specialization' => 'Classic & Pompadour', 'phone' => '081322003302', 'email' => 'raka@rusdicut.id', 'status' => 'active'],
-            ['name' => 'Bima Santoso', 'specialization' => 'Beard & Razor Shave', 'phone' => '085733004403', 'email' => 'bima@rusdicut.id', 'status' => 'active'],
+            ['name' => 'Rusdi',     'specialization' => 'Cukur Bulu Halus',  'phone' => '081234567890', 'email' => 'rusdi@rusdicut.id', 'status' => 'active'],
+            ['name' => 'Mas Amba',  'specialization' => 'Gosok Gosok Bulu',  'phone' => '081234567891', 'email' => 'amba@rusdicut.id',  'status' => 'active'],
+            ['name' => 'Mr Ironi',  'specialization' => 'Cukur Jenggot',     'phone' => '081234567892', 'email' => 'ironi@rusdicut.id', 'status' => 'active'],
         ];
 
         $barbers = collect($barberList)->map(
