@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @php
+    $tamu = auth()->guest();
     $user = auth()->user();
     $nama = $user->name ?? $user->username ?? 'Member';
     $inisial = collect(preg_split('/\s+/', trim($nama)))
@@ -14,6 +15,9 @@
         ['riwayat', 'Riwayat', 'history'],
         ['katalog', 'Produk', 'shopping-bag'],
     ];
+    $hrefNav = fn ($k) => $tamu
+        ? ($k === 'about' ? route('home') : route('login.required'))
+        : route('dashboard') . '#' . $k;
 @endphp
 
 @section('content')
@@ -21,45 +25,60 @@
     <aside class="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-ink p-5 text-snow md:flex">
         <div>
             <x-logo dark />
-            <p class="eyebrow mt-1 text-flame">Area member</p>
+            <p class="eyebrow mt-1 text-flame">{{ $tamu ? 'Barbershop' : 'Area member' }}</p>
         </div>
         <nav class="no-scrollbar mt-8 flex flex-1 flex-col gap-1 overflow-y-auto" aria-label="Menu pelanggan">
             @foreach ($userNav as [$k, $l, $ic])
-                <a href="{{ route('dashboard') }}#{{ $k }}" data-tab="{{ $k }}" data-desktop="1"
+                <a href="{{ $hrefNav($k) }}" data-tab="{{ $k }}" data-desktop="1"
                    class="flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold uppercase tracking-wide text-snow/70 transition-colors hover:bg-snow/10 hover:text-snow">
                     <i data-lucide="{{ $ic }}" class="h-4 w-4"></i>{{ $l }}
                 </a>
             @endforeach
         </nav>
-        <div class="mt-auto flex items-center gap-3 border-t border-snow/10 pt-5">
-            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-flame text-sm font-black">{{ $inisial }}</span>
-            <span class="min-w-0 flex-1 leading-tight">
-                <span class="block truncate text-sm font-bold">{{ $nama }}</span>
-                <span class="block truncate text-xs text-snow/50">Member</span>
-            </span>
-            <form method="POST" action="{{ route('logout') }}">@csrf
-                <button type="submit" class="grid h-8 w-8 place-items-center rounded-full hover:bg-snow/10" aria-label="Keluar">
-                    <i data-lucide="log-out" class="h-4 w-4"></i>
-                </button>
-            </form>
-        </div>
+
+        @if ($tamu)
+            <div class="mt-auto border-t border-snow/10 pt-5">
+                <a href="{{ route('login') }}" class="group flex items-center justify-between gap-3 rounded-xl bg-flame px-4 py-3 text-sm font-bold uppercase tracking-wide text-snow transition-colors hover:bg-snow hover:text-ink">
+                    <span>Masuk</span>
+                    <i data-lucide="arrow-up-right" class="h-4 w-4 transition-transform group-hover:rotate-45"></i>
+                </a>
+                <p class="mt-3 text-center text-xs text-snow/50">Belum punya akun? <a href="{{ route('register') }}" class="font-bold text-snow hover:text-flame">Daftar</a></p>
+            </div>
+        @else
+            <div class="mt-auto flex items-center gap-3 border-t border-snow/10 pt-5">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-flame text-sm font-black">{{ $inisial }}</span>
+                <span class="min-w-0 flex-1 leading-tight">
+                    <span class="block truncate text-sm font-bold">{{ $nama }}</span>
+                    <span class="block truncate text-xs text-snow/50">Member</span>
+                </span>
+                <form method="POST" action="{{ route('logout') }}">@csrf
+                    <button type="submit" class="grid h-8 w-8 place-items-center rounded-full hover:bg-snow/10" aria-label="Keluar">
+                        <i data-lucide="log-out" class="h-4 w-4"></i>
+                    </button>
+                </form>
+            </div>
+        @endif
     </aside>
 
     <div class="sticky top-0 z-30 bg-ink text-snow md:hidden">
         <div class="flex h-14 items-center justify-between px-4">
             <x-logo dark />
-            <div class="flex items-center gap-3">
-                <span class="grid h-8 w-8 place-items-center rounded-full bg-flame text-xs font-black">{{ $inisial }}</span>
-                <form method="POST" action="{{ route('logout') }}">@csrf
-                    <button type="submit" class="grid h-8 w-8 place-items-center rounded-full hover:bg-snow/10" aria-label="Keluar">
-                        <i data-lucide="log-out" class="h-5 w-5"></i>
-                    </button>
-                </form>
-            </div>
+            @if ($tamu)
+                <a href="{{ route('login') }}" class="rounded-full bg-flame px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-snow">Masuk</a>
+            @else
+                <div class="flex items-center gap-3">
+                    <span class="grid h-8 w-8 place-items-center rounded-full bg-flame text-xs font-black">{{ $inisial }}</span>
+                    <form method="POST" action="{{ route('logout') }}">@csrf
+                        <button type="submit" class="grid h-8 w-8 place-items-center rounded-full hover:bg-snow/10" aria-label="Keluar">
+                            <i data-lucide="log-out" class="h-5 w-5"></i>
+                        </button>
+                    </form>
+                </div>
+            @endif
         </div>
         <nav class="no-scrollbar flex gap-1 overflow-x-auto px-4 pb-3" aria-label="Menu pelanggan">
             @foreach ($userNav as [$k, $l, $ic])
-                <a href="{{ route('dashboard') }}#{{ $k }}" data-tab="{{ $k }}" data-mobile="1"
+                <a href="{{ $hrefNav($k) }}" data-tab="{{ $k }}" data-mobile="1"
                    class="inline-flex shrink-0 items-center gap-2 rounded-full bg-snow/10 px-3 py-1.5 text-xs font-bold uppercase">
                     <i data-lucide="{{ $ic }}" class="h-3.5 w-3.5"></i>{{ $l }}
                 </a>

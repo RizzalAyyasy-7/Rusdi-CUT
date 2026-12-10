@@ -15,6 +15,11 @@ Route::get('/', function () {
         'products' => \App\Models\Product::where('is_active', true)->orderBy('name')->take(4)->get(),
     ]);
 })->name('home');
+
+Route::get('/masuk-dulu', function () {
+    return redirect()->route('login')->with('error', 'Silakan login dulu untuk mengakses menu ini.');
+})->name('login.required');
+
 Route::get('/login', [App\Http\Controllers\AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [App\Http\Controllers\AuthController::class, 'login']);
 Route::post('/logout', [App\Http\Controllers\AuthController::class, 'logout'])->name('logout');
@@ -91,3 +96,5 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/orders', [\App\Http\Controllers\OrderLogController::class, 'index'])->name('admin.orders.index');
     Route::match(['put', 'patch'], '/admin/orders/{order}', [\App\Http\Controllers\OrderLogController::class, 'update'])->name('admin.orders.update');
 });
+
+
