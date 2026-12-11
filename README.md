@@ -4,10 +4,6 @@ Aplikasi web reservasi barbershop dan katalog produk perawatan, dibangun dengan 
 
 Pelanggan dapat melihat barber, layanan, dan produk, lalu login untuk membuat reservasi (memilih layanan, tanggal, jam, dan barber, serta menambah produk) atau memesan produk dari katalog. Admin mengelola data barber, jadwal, layanan, produk, dan akun, serta memproses reservasi dan pesanan yang masuk.
 
-## Teknologi
-
-Laravel 13, PHP 8.3+, PostgreSQL 16, Blade, Tailwind CSS (Vite), Docker (Nginx + PHP-FPM + PostgreSQL), PHPUnit.
-
 ## Anggota Kelompok
 
 | Nama | NIM | Peran | Master / Transaksi | Bagian yang dikerjakan |
