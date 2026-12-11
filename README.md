@@ -10,12 +10,12 @@ Laravel 13, PHP 8.3+, PostgreSQL 16, Blade, Tailwind CSS (Vite), Docker (Nginx +
 
 ## Anggota Kelompok
 
-| Nama | NIM | Peran | Master | Transaksi |
+| Nama | NIM | Peran | Master / Transaksi | Bagian yang dikerjakan |
 |---|---|---|---|---|
-| [ISI] (ketua) | [ISI] | Repository, autentikasi, RBAC, seeder akun | M1 | T1 |
-| [ISI] | [ISI] | Layout Blade, halaman Guest, dashboard tiap role | M2 | T2 |
-| [ISI] | [ISI] | Pengujian otomatis, README, ERD, Docker | M3 | T3 |
-| [ISI] | [ISI] | Laporan, review pull request | - | T4, T5 |
+| Syah Rizzal Ayyasy | 434251044 | Ketua: repository, autentikasi, RBAC, seeder akun | M1 | T1 |
+| Kafka Althaf Rafay | 434251067 | Layout Blade, halaman Guest, dashboard tiap role | M2 | T2 |
+| Abdullah Hammam | 434251049 | Pengujian otomatis, README, ERD, Docker | M3 | T3 |
+| Natha Narendra Okzafrila | 434251043 | Laporan Query Builder, review pull request | - | T4, T5 |
 
 ## Fitur
 
