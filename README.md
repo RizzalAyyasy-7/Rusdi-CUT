@@ -212,12 +212,6 @@ php artisan migrate --seed
 php artisan serve
 ```
 
-### Menjalankan Tes
-
-```bash
-php artisan test
-```
-
 ## Akun Seeder
 
 | Role | Username | Password | Halaman login |
@@ -240,4 +234,3 @@ resources/views/        Blade: layouts, admin, halaman pelanggan, komponen
 routes/web.php          seluruh rute
 tests/Feature/          pengujian otomatis
 ```
-# Rusdi-CUT
